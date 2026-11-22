@@ -1,0 +1,10 @@
+{
+  "description": "Connects meal sponsors, guests, and Jordanian restaurants through nearby meal discovery, direct sponsorships, and simple QR-based meal redemption.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
