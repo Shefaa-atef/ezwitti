@@ -1,0 +1,13 @@
+---
+description: Ezwitti Express modules, Supabase, and meal workflow conventions
+globs: "backend_&_ai/**/*"
+alwaysApply: false
+---
+
+# Backend conventions
+
+- Keep endpoint wiring in src/app.js, process startup in src/server.js, and feature logic in src/modules.
+- Put committed schema and policy changes in supabase/migrations. Keep local credentials in the ignored .env file.
+- Enforce role and ownership rules on the server and configure Supabase row-level security for exposed data. For example, a restaurant can confirm sponsorships only for its own account.
+- Treat payment as external to the app. The restaurant confirms receipt before issuing a sponsorship code. Validate and consume one-time codes server-side with the related inventory update.
+- Keep assistant endpoints, knowledge content, and provider dependencies outside the real-version entry point.

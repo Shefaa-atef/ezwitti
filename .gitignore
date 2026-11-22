@@ -1,0 +1,23 @@
+# AI-assisted change: keep local dependencies, builds, credentials, and signing material out of Git.
+**/node_modules/
+**/.dart_tool/
+**/build/
+**/coverage/
+**/.gradle/
+**/.idea/
+*.iml
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.sample
+**/local.properties
+**/key.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,9 @@
+---
+description: Explains AI-assisted work in file headers and project documentation
+alwaysApply: true
+---
+
+<!-- AI-assisted change: Defines the workspace-wide disclosure rule. -->
+# AI-assisted work
+
+Follow the AI-assisted changes section in AGENTS.md for every substantive AI-authored or AI-modified file. Add a short header explaining what changed and why. Record how the change works and how it was verified in the relevant project documentation.

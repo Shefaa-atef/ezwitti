@@ -1,0 +1,12 @@
+---
+description: Ezwitti Flutter MVVM, dependency injection, and localization conventions
+globs: "flutter_project/**/*"
+alwaysApply: false
+---
+
+# Flutter conventions
+
+- Keep widgets in presentation, screen state and actions in vm, domain models in domain/models, data access in data, and Riverpod bindings in providers.
+- Register app-wide services with GetIt at startup. Compose feature dependencies through Riverpod.
+- Add user-facing strings to both ARB catalogs. For example, add the same new meal history key to app_en.arb and app_ar.arb.
+- Keep demo AI code under flutter_project/hackathon.

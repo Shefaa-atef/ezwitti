@@ -1,0 +1,20 @@
+// AI-assisted change: Injects initialized preferences into the language view model.
+
+import 'package:get_it/get_it.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../app/bootstrap/preference_bootstrap.dart';
+import '../l10n/language_vm/language_vm.dart';
+
+final GetIt locator = GetIt.instance;
+
+Future<void> setupLocator() async {
+  final preferences = await PreferenceBootstrap.initialize();
+  final languageVm = LanguageVm(preferences);
+
+  locator.registerSingleton<SharedPreferences>(preferences);
+  locator.registerSingleton<LanguageVm>(
+    languageVm,
+    dispose: (viewModel) => viewModel.dispose(),
+  );
+}
