@@ -1,11 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
-@import 'tailwindcss';
+/* AI-assisted change: Preserves the Figma palette with less clutter, readable Arabic, visible focus and reduced motion. */
+@import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap");
+@import "tailwindcss";
 
 :root {
   --bg: #f7f7f5;
   --ink: #1f1f1b;
   --ink-2: #5d5d57;
-  --ink-3: #9a9a93;
+  --ink-3: #71716a;
   --line: rgba(31, 31, 27, 0.08);
   --sage: #b8c9b0;
   --sage-soft: #e9efe5;
@@ -16,7 +17,7 @@
   --r-sm: 12px;
   --r-md: 16px;
   --r-lg: 20px;
-  --r-xl: 28px;
+  --r-xl: 20px;
   --shadow-sm: 0 1px 2px rgba(31, 31, 27, 0.04), 0 4px 14px rgba(31, 31, 27, 0.04);
   --shadow-md: 0 2px 6px rgba(31, 31, 27, 0.04), 0 16px 40px rgba(31, 31, 27, 0.08);
 }
@@ -30,7 +31,7 @@
   body {
     background: #e9e8e3;
     color: var(--ink);
-    font-family: 'Tajawal', system-ui, sans-serif;
+    font-family: "Tajawal", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   button {
@@ -93,7 +94,28 @@
   width: 17px;
   height: 10px;
   background: currentColor;
-  clip-path: polygon(0 70%, 18% 70%, 18% 100%, 0 100%, 0 70%, 27% 48%, 45% 48%, 45% 100%, 27% 100%, 27% 48%, 54% 25%, 72% 25%, 72% 100%, 54% 100%, 54% 25%, 82% 0, 100% 0, 100% 100%, 82% 100%, 82% 0);
+  clip-path: polygon(
+    0 70%,
+    18% 70%,
+    18% 100%,
+    0 100%,
+    0 70%,
+    27% 48%,
+    45% 48%,
+    45% 100%,
+    27% 100%,
+    27% 48%,
+    54% 25%,
+    72% 25%,
+    72% 100%,
+    54% 100%,
+    54% 25%,
+    82% 0,
+    100% 0,
+    100% 100%,
+    82% 100%,
+    82% 0
+  );
 }
 .s-battery {
   width: 24px;
@@ -104,7 +126,7 @@
   position: relative;
 }
 .s-battery::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 1.5px;
   right: 5px;
@@ -119,7 +141,7 @@
   line-height: 1.3;
   font-weight: 800;
   margin: 28px 0 10px;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
 }
 .side p {
   color: var(--ink-3);
@@ -261,7 +283,7 @@
   font-size: 30px;
   line-height: 1.3;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
 }
 .lead {
   margin-top: 10px;
@@ -439,7 +461,7 @@
   animation: fade 0.6s ease both;
 }
 .ob-media::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0 0 auto;
   height: 140px;
@@ -484,7 +506,7 @@
 .ob-copy h1 {
   font-size: 30px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
   line-height: 1.3;
 }
 .ob-copy p {
@@ -630,11 +652,11 @@
 .greet h1 {
   font-size: 26px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
   margin-top: 2px;
 }
 .hero {
-  height: 340px;
+  height: 228px;
   border-radius: var(--r-xl);
   background-size: cover;
   background-position: center;
@@ -644,7 +666,7 @@
   align-items: flex-end;
 }
 .hero::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(to top, rgba(20, 22, 18, 0.82), rgba(20, 22, 18, 0.05) 60%);
@@ -776,7 +798,7 @@
   color: var(--green);
 }
 .allowance-value span {
-  font-size: 17px;
+  font-size: 23px;
   font-weight: 700;
 }
 .segments {
@@ -1107,7 +1129,7 @@
   transition: transform 0.2s;
 }
 .pin::after {
-  content: '';
+  content: "";
   position: absolute;
   left: 50%;
   bottom: -6px;
@@ -1245,7 +1267,7 @@
   object-fit: cover;
 }
 .cover::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0 0 auto;
   height: 120px;
@@ -1268,7 +1290,7 @@
 .details-body h1 {
   font-size: 30px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
   margin-top: 2px;
 }
 .sub {
@@ -1324,8 +1346,13 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 10px;
+  text-align: start;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
 }
 .menu-item > div {
   flex: 1;
@@ -1446,7 +1473,7 @@
   display: block;
   font-size: 42px;
   font-weight: 800;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
   margin: 4px 0;
 }
 .amount span {
@@ -1466,7 +1493,7 @@
   position: relative;
 }
 .steps li + li::before {
-  content: '';
+  content: "";
   position: absolute;
   right: 13px;
   top: -12px;
@@ -1691,7 +1718,7 @@
   place-items: center;
   background:
     radial-gradient(circle at center, transparent 120px, rgba(20, 20, 18, 0.7) 121px),
-    url('/assets/jordanian-table.png') center / cover;
+    url("/assets/jordanian-table.png") center / cover;
   filter: saturate(0.4) brightness(0.55);
 }
 .frame {
@@ -1879,7 +1906,7 @@
   transition: background 0.2s;
 }
 .switch::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 3px;
   right: 3px;
@@ -2029,3 +2056,54 @@
     display: none;
   }
 }
+
+/* Quiet interaction states preserve the existing design tokens. */
+.prototype-label {
+  font-size: 12px;
+  font-weight: 500;
+}
+.greet .logo {
+  width: 75px;
+}
+.menu-item.selected {
+  border-color: var(--green);
+  background: #f0f4ed;
+}
+.menu-item .meal-choice {
+  color: var(--green);
+  font-weight: 700;
+}
+.menu-note {
+  margin: -4px 0 16px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.qr-meal {
+  text-align: center;
+  color: var(--ink-2);
+  margin-top: -10px;
+  margin-bottom: 20px;
+}
+.round-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--wood);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The restaurant page scrolls under a stable, readable status surface. */
+.device:has(.details) .status { background: var(--bg); color: var(--ink); }

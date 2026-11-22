@@ -16,14 +16,17 @@ void main() {
 
     await tester.pumpWidget(const ProviderScope(child: App()));
     await tester.pumpAndSettle();
-    expect(find.text('App scaffold ready'), findsOneWidget);
+    expect(
+      find.text('Everyone can invite. Everyone is welcome.'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byIcon(Icons.language));
     await tester.pumpAndSettle();
     await tester.tap(find.text('العربية'));
     await tester.pumpAndSettle();
 
-    final heading = find.text('هيكل التطبيق جاهز');
+    final heading = find.text('كلنا عازمون، وكلنا معزومون');
     expect(heading, findsOneWidget);
     expect(Directionality.of(tester.element(heading)), TextDirection.rtl);
     final preferences = locator<SharedPreferences>();
@@ -31,24 +34,18 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
-  test('skips unsupported saved and device languages', () async {
+  test('uses Arabic first and preserves explicit language selection', () async {
     SharedPreferences.setMockInitialValues({'language': 'fr'});
     final preferences = await SharedPreferences.getInstance();
-    final viewModel = LanguageVm(
-      preferences,
-      deviceLocales: const [Locale('fr'), Locale('ar', 'JO')],
-    );
-    final fallback = LanguageVm(
-      preferences,
-      deviceLocales: const [Locale('fr')],
-    );
+    final viewModel = LanguageVm(preferences);
     addTearDown(viewModel.dispose);
-    addTearDown(fallback.dispose);
-
     expect(viewModel.locale, const Locale('ar'));
-    expect(fallback.locale, const Locale('en'));
     await viewModel.changeLanguage('fr');
     expect(viewModel.locale, const Locale('ar'));
-    expect(preferences.getString('language'), 'fr');
+    await viewModel.changeLanguage('en');
+    expect(preferences.getString('language'), 'en');
+    final restored = LanguageVm(preferences);
+    addTearDown(restored.dispose);
+    expect(restored.locale, const Locale('en'));
   });
 }

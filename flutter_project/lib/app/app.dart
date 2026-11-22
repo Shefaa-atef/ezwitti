@@ -1,11 +1,12 @@
-// AI-assisted change: Wires the localized starter screen to a language menu
-// and lets Material follow the system light or dark theme.
+// AI-assisted change: Mounts the native role flows with the shared Arabic-first design and persistent language selection.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
 import '../l10n/language_vm/language_providers.dart';
+import '../core/theme/app_theme.dart';
+import 'home_shell.dart';
 
 class App extends ConsumerWidget {
   const App({super.key});
@@ -20,43 +21,23 @@ class App extends ConsumerWidget {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           onGenerateTitle: (context) => AppLocalizations.of(context)!.app_name,
-          theme: ThemeData.light(),
-          darkTheme: ThemeData.dark(),
+          theme: buildAppTheme(),
           locale: languageVm.locale,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: child,
+          builder: (context, child) => ColoredBox(
+            color: const Color(0xFFE9E8E3),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 480),
+                child: child!,
+              ),
+            ),
+          ),
         );
       },
-      child: const _ScaffoldHome(),
-    );
-  }
-}
-
-class _ScaffoldHome extends ConsumerWidget {
-  const _ScaffoldHome();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final strings = AppLocalizations.of(context)!;
-    final languageVm = ref.watch(languageVmProvider);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(strings.app_name),
-        actions: [
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.language),
-            initialValue: Localizations.localeOf(context).languageCode,
-            onSelected: languageVm.changeLanguage,
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'en', child: Text('English')),
-              PopupMenuItem(value: 'ar', child: Text('العربية')),
-            ],
-          ),
-        ],
-      ),
-      body: Center(child: Text(strings.foundation_ready)),
+      child: const HomeShell(),
     );
   }
 }

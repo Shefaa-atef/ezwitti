@@ -1,5 +1,7 @@
 {
-  "description": "Connects meal sponsors, guests, and Jordanian restaurants through nearby meal discovery, direct sponsorships, and simple QR-based meal redemption.",
+  "title": "عزوتي | Ezwitti",
+  "language": "ar",
+  "description": "نموذج تفاعلي لاكتشاف المطاعم والمشاركة في العزومات. البيانات والمدفوعات والرموز توضيحية.",
   "robots": {
     "index": false
   },

@@ -1,0 +1,159 @@
+// AI-assisted change: Verifies the demo transaction rules and immutable balances under failure, expiry and replay.
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ezwitti/features/meal_sponsorships/domain/models/meal_code.dart';
+import 'package:ezwitti/features/meal_sponsorships/providers/meal_flow_providers.dart';
+import 'package:ezwitti/features/meal_sponsorships/vm/meal_flow_vm.dart';
+import 'package:ezwitti/features/restaurants/data/demo_restaurant_repository.dart';
+
+void main() {
+  late ProviderContainer container;
+  late MealFlowVm vm;
+  late DateTime now;
+  setUp(() {
+    now = DateTime.utc(2026, 11, 22, 12);
+    container = ProviderContainer(
+      overrides: [
+        restaurantRepositoryProvider.overrideWithValue(
+          DemoRestaurantRepository(),
+        ),
+        mealClockProvider.overrideWithValue(() => now),
+      ],
+    );
+    vm = container.read(mealFlowProvider.notifier);
+  });
+  tearDown(() => container.dispose());
+  Matcher failure(FlowError error) =>
+      isA<FlowFailure>().having((e) => e.error, 'error', error);
+
+  test(
+    'payment must be confirmed and credited only after the sponsor scan',
+    () {
+      expect(
+        () => vm.activateSponsorship(1, 5, paymentReceived: false),
+        throwsA(failure(FlowError.paymentUnconfirmed)),
+      );
+      expect(container.read(mealFlowProvider).inventory[1], 18);
+      final code = vm.activateSponsorship(1, 5, paymentReceived: true);
+      expect(container.read(mealFlowProvider).inventory[1], 18);
+      final event = vm.completeSponsorship(code.id, 1);
+      expect(event.quantity, 5);
+      expect(container.read(mealFlowProvider).inventory[1], 23);
+      expect(
+        () => vm.completeSponsorship(code.id, 1),
+        throwsA(failure(FlowError.used)),
+      );
+      expect(container.read(mealFlowProvider).inventory[1], 23);
+      expect(container.read(mealFlowProvider).history, hasLength(1));
+    },
+  );
+
+  test(
+    'one successful guest redemption consumes one meal and one allowance',
+    () {
+      final before = container.read(mealFlowProvider);
+      final code = vm.issueGuestCode(1, 'chicken');
+      expect(code.payload, startsWith('ezwitti-demo:redemption:'));
+      expect(container.read(mealFlowProvider).inventory[1], 18);
+      vm.redeemGuest(code.id, 1);
+      final after = container.read(mealFlowProvider);
+      expect(after.inventory[1], 17);
+      expect(after.allowance, 1);
+      expect(after.guestCode, isNull);
+      expect(before.inventory[1], 18);
+      expect(
+        () => vm.redeemGuest(code.id, 1),
+        throwsA(failure(FlowError.used)),
+      );
+      expect(container.read(mealFlowProvider).history, hasLength(1));
+    },
+  );
+
+  test('expired codes do not consume balances and may be replaced', () {
+    final code = vm.issueGuestCode(1, 'mansaf');
+    now = code.expiresAt;
+    expect(
+      () => vm.redeemGuest(code.id, 1),
+      throwsA(failure(FlowError.expired)),
+    );
+    expect(container.read(mealFlowProvider).inventory[1], 18);
+    expect(container.read(mealFlowProvider).allowance, 2);
+    final renewed = vm.issueGuestCode(1, 'mansaf');
+    expect(renewed.id, isNot(code.id));
+    expect(
+      () => vm.redeemGuest(code.id, 1),
+      throwsA(failure(FlowError.invalid)),
+    );
+    vm.redeemGuest(renewed.id, 1);
+    expect(container.read(mealFlowProvider).inventory[1], 17);
+  });
+
+  test('wrong restaurant and wrong purpose cannot redeem a meal', () {
+    final guest = vm.issueGuestCode(1, 'chicken');
+    final sponsor = vm.activateSponsorship(1, 3, paymentReceived: true);
+    expect(
+      () => vm.redeemGuest(guest.id, 2),
+      throwsA(failure(FlowError.wrongRestaurant)),
+    );
+    expect(
+      () => vm.redeemGuest(sponsor.id, 1),
+      throwsA(failure(FlowError.invalid)),
+    );
+    expect(
+      () => vm.completeSponsorship(guest.id, 1),
+      throwsA(failure(FlowError.invalid)),
+    );
+    expect(container.read(mealFlowProvider).inventory[1], 18);
+    expect(container.read(mealFlowProvider).history, isEmpty);
+  });
+
+  test('allowance cannot be exhausted twice or become negative', () {
+    for (var i = 0; i < 2; i++) {
+      final code = vm.issueGuestCode(1, 'chicken');
+      vm.redeemGuest(code.id, 1);
+    }
+    expect(
+      () => vm.issueGuestCode(1, 'chicken'),
+      throwsA(failure(FlowError.noAllowance)),
+    );
+    expect(container.read(mealFlowProvider).allowance, 0);
+    expect(container.read(mealFlowProvider).inventory[1], 16);
+  });
+
+  test(
+    'unavailable meals, closed restaurants and invalid quantities are rejected',
+    () {
+      expect(
+        () => vm.issueGuestCode(1, 'falafel-off'),
+        throwsA(failure(FlowError.mealUnavailable)),
+      );
+      expect(
+        () => vm.issueGuestCode(4, 'chicken'),
+        throwsA(failure(FlowError.closed)),
+      );
+      for (final quantity in [0, 51]) {
+        expect(
+          () => vm.activateSponsorship(1, quantity, paymentReceived: true),
+          throwsA(failure(FlowError.invalidQuantity)),
+        );
+      }
+      expect(container.read(mealFlowProvider).history, isEmpty);
+    },
+  );
+
+  test('empty inventory cannot issue a code', () {
+    final empty = ProviderContainer(
+      overrides: [
+        restaurantRepositoryProvider.overrideWithValue(
+          DemoRestaurantRepository(initialInventory: {1: 0, 2: 7, 3: 12, 4: 0}),
+        ),
+      ],
+    );
+    addTearDown(empty.dispose);
+    expect(
+      () => empty.read(mealFlowProvider.notifier).issueGuestCode(1, 'chicken'),
+      throwsA(failure(FlowError.noInventory)),
+    );
+    expect(empty.read(mealFlowProvider).inventory[1], 0);
+  });
+}
