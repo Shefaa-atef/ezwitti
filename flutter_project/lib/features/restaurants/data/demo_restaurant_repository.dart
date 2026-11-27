@@ -1,4 +1,4 @@
-// AI-assisted change: Supplies illustrative restaurant content while the real API remains unconnected.
+// AI-assisted change: Supplies illustrative restaurant content, with approximate neighbourhood coordinates in Amman, while the real API remains unconnected.
 import '../domain/models/restaurant.dart';
 
 class DemoRestaurantRepository {
@@ -51,6 +51,8 @@ class DemoRestaurantRepository {
       price: 2,
       image: 'assets/images/storefront.png',
       distanceKm: .8,
+      latitude: 31.9590,
+      longitude: 35.9262,
       meals: [mansaf, chicken, unavailable],
       original: true,
     ),
@@ -63,6 +65,8 @@ class DemoRestaurantRepository {
       price: 2.5,
       image: 'assets/images/chicken-rice.png',
       distanceKm: 2.4,
+      latitude: 31.9733,
+      longitude: 35.903,
       meals: [chicken, mansaf],
     ),
     Restaurant(
@@ -74,6 +78,8 @@ class DemoRestaurantRepository {
       price: 1.5,
       image: 'assets/images/falafel.png',
       distanceKm: 1.6,
+      latitude: 31.9500,
+      longitude: 35.9190,
       meals: [falafel],
     ),
     Restaurant(
@@ -85,6 +91,8 @@ class DemoRestaurantRepository {
       price: 3,
       image: 'assets/images/jordanian-table.png',
       distanceKm: 4.1,
+      latitude: 31.9566,
+      longitude: 35.8641,
       meals: [mansaf, chicken],
       original: true,
       open: false,

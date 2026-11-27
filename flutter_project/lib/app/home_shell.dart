@@ -1,10 +1,12 @@
-// AI-assisted change: Provides native, role-specific navigation around the shared Flutter experience.
+// AI-assisted change: Ink tab bar, lazily built tabs with paused tickers, a full-screen map tab, the account avatar in the app bar, and a fade from onboarding into the chosen role.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/theme/app_theme.dart';
 import '../shared/widgets/app_widgets.dart';
 import '../features/auth/domain/models/app_role.dart';
 import '../features/auth/presentation/welcome_page.dart';
-import '../features/auth/presentation/profile_page.dart';
+import '../features/profile/presentation/profile_page.dart';
 import '../features/azem/presentation/sponsor_home.dart';
 import '../features/mazoom/presentation/guest_home.dart';
 import '../features/restaurants/presentation/restaurant_home.dart';
@@ -19,9 +21,21 @@ class HomeShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(mealFlowProvider.select((state) => state.role));
-    return role == null
-        ? const WelcomePage()
-        : _RoleShell(key: ValueKey(role), role: role);
+    return AnimatedSwitcher(
+      duration: AppMotion.of(context, const Duration(milliseconds: 460)),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(
+          scale: Tween(begin: .985, end: 1.0).animate(animation),
+          child: child,
+        ),
+      ),
+      child: role == null
+          ? const WelcomePage(key: ValueKey('welcome'))
+          : _RoleShell(key: ValueKey(role), role: role),
+    );
   }
 }
 
@@ -34,102 +48,204 @@ class _RoleShell extends ConsumerStatefulWidget {
 
 class _RoleShellState extends ConsumerState<_RoleShell> {
   var tab = 0;
+  final visited = <int>{0};
+
+  void _select(int index) {
+    if (index == tab) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      tab = index;
+      visited.add(index);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = l10n(context);
     final role = widget.role;
     final state = ref.watch(mealFlowProvider);
-    final home = switch (role) {
-      AppRole.sponsor => SponsorHome(onDiscover: () => setState(() => tab = 1)),
-      AppRole.guest => GuestHome(onDiscover: () => setState(() => tab = 1)),
-      AppRole.restaurant => const RestaurantHome(),
+    Widget page(int index) => switch (index) {
+      0 => switch (role) {
+        AppRole.sponsor => SponsorHome(onDiscover: () => _select(1)),
+        AppRole.guest => GuestHome(onDiscover: () => _select(1)),
+        AppRole.restaurant => const RestaurantHome(),
+      },
+      1 =>
+        role == AppRole.restaurant
+            ? const GuestScanPage(embedded: true)
+            : const DiscoveryPage(),
+      2 =>
+        role == AppRole.guest
+            ? (state.guestCode == null
+                  ? EmptyState(
+                      icon: Icons.qr_code_2,
+                      title: s.noActiveCode,
+                      message: s.noActiveCodeHint,
+                      action: FilledButton(
+                        onPressed: () => _select(1),
+                        child: Text(s.viewRestaurants),
+                      ),
+                    )
+                  : MealCodePage(code: state.guestCode!, embedded: true))
+            : const HistoryPage(),
+      _ => const ProfilePage(),
     };
-    final second = role == AppRole.restaurant
-        ? const GuestScanPage(embedded: true)
-        : const DiscoveryPage();
-    final third = role == AppRole.guest
-        ? (state.guestCode == null
-              ? EmptyState(
-                  title: s.noActiveCode,
-                  message: s.noActiveCodeHint,
-                  action: FilledButton(
-                    onPressed: () => setState(() => tab = 1),
-                    child: Text(s.viewRestaurants),
-                  ),
-                )
-              : MealCodePage(code: state.guestCode!, embedded: true))
-        : const HistoryPage();
+    final items = [
+      (Icons.home_outlined, Icons.home, s.homeLabel),
+      role == AppRole.restaurant
+          ? (Icons.qr_code_scanner, Icons.qr_code_scanner, s.scanLabel)
+          : (Icons.map_outlined, Icons.map, s.restaurantsLabel),
+      role == AppRole.guest
+          ? (Icons.qr_code_2, Icons.qr_code_2, s.showCode)
+          : (
+              Icons.receipt_long_outlined,
+              Icons.receipt_long,
+              role == AppRole.sponsor ? s.myInvitations : s.historyLabel,
+            ),
+      (
+        Icons.person_outline,
+        Icons.person,
+        role == AppRole.restaurant ? s.settingsLabel : s.profileLabel,
+      ),
+    ];
     final titles = [
       s.homeLabel,
-      role == AppRole.restaurant ? s.scanLabel : s.restaurantsLabel,
-      role == AppRole.guest
-          ? s.codeTitle
-          : role == AppRole.sponsor
-          ? s.myInvitations
-          : s.historyLabel,
-      role == AppRole.restaurant ? s.settingsLabel : s.profileLabel,
+      items[1].$3,
+      role == AppRole.guest ? s.codeTitle : items[2].$3,
+      items[3].$3,
     ];
+    // The map runs edge to edge and carries its own floating controls.
+    final fullBleed = tab == 1 && role != AppRole.restaurant;
     return Scaffold(
-      appBar: AppBar(
-        leadingWidth: 90,
-        leading: const Padding(
-          padding: EdgeInsetsDirectional.only(start: 18),
-          child: BrandLogo(),
-        ),
-        title: Text(titles[tab]),
-        actions: [
-          IconButton(
-            tooltip: s.profileLabel,
-            icon: const Icon(Icons.person_outline),
-            onPressed: () => setState(() => tab = 3),
-          ),
-        ],
-      ),
-      body: Column(
+      appBar: fullBleed
+          ? null
+          : AppBar(
+              toolbarHeight: 64,
+              titleSpacing: 20,
+              title: AnimatedSwitcher(
+                duration: AppMotion.of(context, AppMotion.quick),
+                child: tab == 0
+                    ? const SizedBox(
+                        key: ValueKey('logo'),
+                        width: 86,
+                        height: 44,
+                        child: BrandLogo(),
+                      )
+                    : Text(titles[tab], key: ValueKey(tab)),
+              ),
+              actions: [
+                if (tab != 3)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 16),
+                    child: Tooltip(
+                      message: titles[3],
+                      child: Pressable(
+                        onTap: () => _select(3),
+                        child: RoleBadgeAvatar(role: role, size: 42),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+      body: IndexedStack(
+        index: tab,
         children: [
-          const DemoNote(),
-          Expanded(
-            child: IndexedStack(
-              index: tab,
-              children: [home, second, third, const ProfilePage()],
+          for (var i = 0; i < 4; i++)
+            TickerMode(
+              enabled: i == tab,
+              child: visited.contains(i) ? page(i) : const SizedBox.shrink(),
             ),
-          ),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: tab,
-        onDestinationSelected: (index) => setState(() => tab = index),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home),
-            label: s.homeLabel,
+      bottomNavigationBar: _InkTabBar(
+        selected: tab,
+        items: items,
+        onSelect: _select,
+      ),
+    );
+  }
+}
+
+class _InkTabBar extends StatelessWidget {
+  const _InkTabBar({
+    required this.selected,
+    required this.items,
+    required this.onSelect,
+  });
+  final int selected;
+  final List<(IconData, IconData, String)> items;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = AppMotion.of(context, AppMotion.base);
+    return ColoredBox(
+      color: AppColors.ink,
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 66,
+          child: Row(
+            children: [
+              for (final (i, (icon, activeIcon, label)) in items.indexed)
+                Expanded(
+                  child: Semantics(
+                    selected: i == selected,
+                    button: true,
+                    child: InkResponse(
+                      onTap: () => onSelect(i),
+                      radius: 36,
+                      highlightColor: Colors.transparent,
+                      splashColor: const Color(0x22FFFFFF),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          AnimatedScale(
+                            scale: i == selected ? 1.08 : 1,
+                            duration: duration,
+                            curve: AppMotion.settle,
+                            child: Icon(
+                              i == selected ? activeIcon : icon,
+                              size: 23,
+                              color: i == selected
+                                  ? AppColors.paper
+                                  : const Color(0xFF8E8E88),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: i == selected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                              color: i == selected
+                                  ? AppColors.paper
+                                  : const Color(0xFF8E8E88),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          AnimatedContainer(
+                            duration: duration,
+                            curve: Curves.easeOutCubic,
+                            width: i == selected ? 16 : 0,
+                            height: 2,
+                            decoration: BoxDecoration(
+                              color: AppColors.sage,
+                              borderRadius: BorderRadius.circular(1),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
-          NavigationDestination(
-            icon: Icon(
-              role == AppRole.restaurant
-                  ? Icons.qr_code_scanner
-                  : Icons.map_outlined,
-            ),
-            label: role == AppRole.restaurant
-                ? s.scanLabel
-                : s.restaurantsLabel,
-          ),
-          NavigationDestination(
-            icon: Icon(role == AppRole.guest ? Icons.qr_code_2 : Icons.history),
-            label: role == AppRole.guest
-                ? s.showCode
-                : role == AppRole.sponsor
-                ? s.myInvitations
-                : s.historyLabel,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline),
-            label: role == AppRole.restaurant
-                ? s.settingsLabel
-                : s.profileLabel,
-          ),
-        ],
+        ),
       ),
     );
   }

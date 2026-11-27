@@ -1,7 +1,8 @@
-// AI-assisted change: Displays only local demo transactions actually performed, without invented recipient identities.
+// AI-assisted change: Displays only local transactions actually performed, as hairline ledger rows with sponsorships marked in clay and meals in olive.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
 import '../../auth/domain/models/app_role.dart';
 import '../../meal_sponsorships/domain/models/meal_code.dart';
@@ -13,6 +14,7 @@ class HistoryPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(mealFlowProvider);
     final s = l10n(context);
+    final repository = ref.read(restaurantRepositoryProvider);
     final events = state.history
         .where(
           (event) =>
@@ -24,56 +26,95 @@ class HistoryPage extends ConsumerWidget {
         )
         .toList();
     if (events.isEmpty) {
-      return EmptyState(title: s.emptyHistory, message: s.emptyHistoryHint);
+      return EmptyState(
+        icon: Icons.receipt_long_outlined,
+        title: s.emptyHistory,
+        message: s.emptyHistoryHint,
+      );
     }
-    return ListView(
-      padding: const EdgeInsets.all(22),
-      children: [
-        for (final event in events)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Surface(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+      itemCount: events.length,
+      separatorBuilder: (_, _) => const Divider(),
+      itemBuilder: (context, index) {
+        final event = events[index];
+        final r = repository.find(event.restaurantId);
+        final sponsorship = event.purpose == CodePurpose.sponsorship;
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: sponsorship ? AppColors.claySoft : AppColors.oliveSoft,
+                ),
+                child: Icon(
+                  sponsorship ? Icons.favorite_outline : Icons.restaurant,
+                  size: 19,
+                  color: sponsorship ? AppColors.clay : AppColors.olive,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      r.name(language(context)),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Text(
+                      sponsorship
+                          ? s.sponsorHistoryLabel
+                          : s.redemptionHistoryLabel,
+                      style: const TextStyle(color: AppColors.muted),
+                    ),
+                    if (event.mealId != null)
+                      Text(
+                        r.meals
+                            .firstWhere((meal) => meal.id == event.mealId)
+                            .name(language(context)),
+                      ),
+                    Text(
+                      DateFormat.yMMMd(
+                        language(context),
+                      ).add_jm().format(event.date),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    ref
-                        .read(restaurantRepositoryProvider)
-                        .find(event.restaurantId)
-                        .name(language(context)),
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  Text(
-                    event.purpose == CodePurpose.sponsorship
-                        ? s.sponsorHistoryLabel
-                        : s.redemptionHistoryLabel,
-                  ),
-                  Text(
-                    '${s.quantityLabel}: ${number(context, event.quantity)}',
-                  ),
-                  if (event.mealId != null)
-                    Text(
-                      ref
-                          .read(restaurantRepositoryProvider)
-                          .find(event.restaurantId)
-                          .meals
-                          .firstWhere((meal) => meal.id == event.mealId)
-                          .name(language(context)),
+                    '× ${number(context, event.quantity)}',
+                    textDirection: TextDirection.ltr,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                      fontFeatures: [FontFeature.tabularFigures()],
                     ),
-                  if (event.purpose == CodePurpose.sponsorship)
-                    Text(
-                      '${s.totalLabel}: ${money(context, ref.read(restaurantRepositoryProvider).find(event.restaurantId).price * event.quantity)}',
-                    ),
-                  Text(
-                    DateFormat.yMMMd(
-                      language(context),
-                    ).add_jm().format(event.date),
                   ),
+                  if (sponsorship)
+                    Text(
+                      money(context, r.price * event.quantity),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
                 ],
               ),
-            ),
+            ],
           ),
-      ],
+        );
+      },
     );
   }
 }

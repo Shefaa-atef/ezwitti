@@ -187,12 +187,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get languageLabel => 'اللغة';
 
   @override
-  String get demoLabel => 'عرض تجريبي';
-
-  @override
-  String get demoDisclaimer => 'البيانات والمدفوعات والرموز توضيحية.';
-
-  @override
   String get helloLabel => 'أهلًا بك';
 
   @override
@@ -287,8 +281,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get payRestaurant => 'ادفع للمطعم مباشرة';
 
   @override
-  String get paymentInstructions =>
-      'الدفع خارج التطبيق. يفعّل المطعم رمز التأكيد بعد استلام المبلغ، ثم تمسحه لتسجيل العزومة.';
+  String get paymentInstructions => 'يتم الدفع في المطعم، خارج التطبيق.';
 
   @override
   String get paymentReceived => 'تأكدتُ من استلام المبلغ';
@@ -297,7 +290,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get activateSponsorCode => 'تفعيل رمز التأكيد';
 
   @override
-  String get simulatePayment => 'محاكاة تأكيد المطعم';
+  String get simulatePayment => 'تأكيد المطعم';
 
   @override
   String get scanSponsorCode => 'مسح رمز المطعم';
@@ -331,10 +324,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يمسح العازم هذا الرمز لتسجيل الوجبات بعد تأكيد الدفع.';
 
   @override
-  String get simulateRedemption => 'محاكاة استلام الوجبة';
+  String get simulateRedemption => 'تأكيد الاستلام';
 
   @override
-  String get simulateSponsorScan => 'محاكاة مسح العازم للرمز';
+  String get simulateSponsorScan => 'تم مسح الرمز من العازم';
 
   @override
   String get successSponsorship => 'سُجّلت العزومة';
@@ -358,7 +351,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsLabel => 'الإعدادات';
 
   @override
-  String get changeRole => 'تبديل الدور التجريبي';
+  String get changeRole => 'نوع الحساب';
 
   @override
   String get restaurantBalance => 'الوجبات المتاحة';
@@ -379,17 +372,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get emptyHistory => 'لا توجد عمليات بعد';
 
   @override
-  String get emptyHistoryHint => 'ستظهر عمليات هذه التجربة هنا.';
+  String get emptyHistoryHint => 'ستظهر عملياتك هنا.';
 
   @override
   String get emptyResults => 'لا توجد نتائج';
 
   @override
   String get clearSearch => 'مسح البحث والتصفية';
-
-  @override
-  String get backendPending =>
-      'هذه نسخة واجهة تجريبية. لم يُربط الحساب أو الدفع بخادم حقيقي بعد.';
 
   @override
   String get guestAllowanceNote => 'رصيدك للفترة الحالية.';
@@ -399,9 +388,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get redemptionHistoryLabel => 'وجبة مستلمة';
-
-  @override
-  String get demoMapCaption => 'خريطة توضيحية لعمّان';
 
   @override
   String get noMeals => 'لا توجد وجبات متاحة';
@@ -440,8 +426,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mealServed => 'تم تقديم الوجبة';
 
   @override
-  String get restaurantScanHint =>
-      'أنشئ رمز وجبة من العرض الخاص بالمعزوم لتجربة المسح.';
+  String get restaurantScanHint => 'ضع رمز المعزوم داخل الإطار.';
 
   @override
   String get fixedPriceHint => 'السعر ثابت لجميع وجبات المطعم.';
@@ -456,5 +441,315 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scanLabel => 'المسح';
 
   @override
-  String get simulateGuestScan => 'محاكاة مسح رمز المعزوم';
+  String get simulateGuestScan => 'مسح رمز المعزوم';
+
+  @override
+  String get showAllOnMap => 'عرض كل المطاعم';
+
+  @override
+  String get mapOffline =>
+      'تحتاج الخريطة إلى اتصال بالإنترنت. القائمة متاحة دائمًا.';
+
+  @override
+  String get mealsLeftLabel => 'وجبات متبقية لهذه الفترة';
+
+  @override
+  String restaurantsCount(String count) {
+    return 'المطاعم المشاركة · $count';
+  }
+
+  @override
+  String get statInvited => 'وجبات قدّمتها';
+
+  @override
+  String get statAvailable => 'وجبات جاهزة الآن';
+
+  @override
+  String get statRestaurants => 'مطاعم';
+
+  @override
+  String get statReceived => 'وجبات استلمتها';
+
+  @override
+  String get statServed => 'وجبات قُدّمت';
+
+  @override
+  String get todayMeals => 'على السفرة اليوم';
+
+  @override
+  String get locationLabel => 'الموقع';
+
+  @override
+  String get recentActivity => 'آخر النشاطات';
+
+  @override
+  String get memberSince => 'عضو في عزوتي';
+
+  @override
+  String get onboardSponsorTitle => 'عزومتك تصل إلى من يحتاجها';
+
+  @override
+  String get onboardSponsorMessage =>
+      'اختر المطعم وعدد الوجبات، وادفع للمطعم مباشرة.';
+
+  @override
+  String get onboardRestaurantTitle => 'مطبخك في قلب العزومة';
+
+  @override
+  String get onboardRestaurantMessage =>
+      'استقبل العزومات وقدّم كل وجبة بمسحة واحدة.';
+
+  @override
+  String get accountSection => 'الحساب';
+
+  @override
+  String get personalInfo => 'المعلومات الشخصية';
+
+  @override
+  String get fullName => 'الاسم الكامل';
+
+  @override
+  String get phoneNumber => 'رقم الهاتف';
+
+  @override
+  String get emailAddress => 'البريد الإلكتروني';
+
+  @override
+  String get saveChanges => 'حفظ التغييرات';
+
+  @override
+  String get changesSaved => 'تم حفظ التغييرات';
+
+  @override
+  String get nameRequired => 'أدخل اسمك';
+
+  @override
+  String get addYourName => 'أضف اسمك';
+
+  @override
+  String get optionalLabel => 'اختياري';
+
+  @override
+  String get notificationsLabel => 'الإشعارات';
+
+  @override
+  String get notifyCodes => 'تذكير برموز الوجبات';
+
+  @override
+  String get notifyCodesHint => 'تذكير قبل انتهاء صلاحية الرمز.';
+
+  @override
+  String get notifyActivity => 'تحديثات العزومات والاستلام';
+
+  @override
+  String get notifyActivityHint => 'عند تأكيد وجبة أو استلامها.';
+
+  @override
+  String get notifyNearby => 'مطاعم جديدة قريبة';
+
+  @override
+  String get notifyNearbyHint => 'عند انضمام مطعم بالقرب منك.';
+
+  @override
+  String get privacyLabel => 'الخصوصية والبيانات';
+
+  @override
+  String get anonymousGiving => 'العزومة دون ذكر اسمي';
+
+  @override
+  String get anonymousGivingHint => 'لا يرى المطعم أو المعزوم اسمك أبدًا.';
+
+  @override
+  String get shareFirstName => 'إظهار اسمي الأول للمطعم';
+
+  @override
+  String get shareFirstNameHint => 'فقط عند استلام الوجبة.';
+
+  @override
+  String get clearHistory => 'مسح سجل النشاط';
+
+  @override
+  String get clearHistoryHint => 'يحذف النشاطات السابقة من هذا الجهاز.';
+
+  @override
+  String get historyCleared => 'تم مسح سجل النشاط';
+
+  @override
+  String get dangerZone => 'حذف الحساب';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountHint => 'يحذف ملفك وإعداداتك ونشاطك نهائيًا.';
+
+  @override
+  String get deleteAccountTitle => 'حذف حسابك؟';
+
+  @override
+  String get deleteAccountBody =>
+      'سيُحذف اسمك وبيانات التواصل والإعدادات والنشاط من هذا الجهاز، ويتوقف أي رمز فعّال. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String deleteConfirmPrompt(String word) {
+    return 'اكتب «$word» للتأكيد';
+  }
+
+  @override
+  String get deleteConfirmWord => 'حذف';
+
+  @override
+  String get accountDeleted => 'تم حذف حسابك';
+
+  @override
+  String get supportLabel => 'المساعدة والدعم';
+
+  @override
+  String get helpFaq => 'المساعدة والأسئلة الشائعة';
+
+  @override
+  String get termsOfUse => 'شروط الاستخدام';
+
+  @override
+  String get privacyPolicy => 'سياسة الخصوصية';
+
+  @override
+  String get aboutApp => 'عن عزوتي';
+
+  @override
+  String get aboutBody =>
+      'تساعد عزوتي الجيران على مشاركة الوجبات بكرامة. يدفع العازم للمطاعم المشاركة مباشرة، ويختار المعزوم طبقه ويستلمه برمز قصير الصلاحية.';
+
+  @override
+  String versionLabel(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get logOut => 'تسجيل الخروج';
+
+  @override
+  String get logOutTitle => 'تسجيل الخروج من عزوتي؟';
+
+  @override
+  String get logOutBody =>
+      'ستنتهي جلستك الحالية، ويبقى ملفك وإعداداتك على هذا الجهاز.';
+
+  @override
+  String get faq1Q => 'ما هي عزوتي؟';
+
+  @override
+  String get faq1A =>
+      'تربط عزوتي من يريد دعوة غيره إلى وجبة بمن يرحّب بها، عبر مطاعم مشاركة.';
+
+  @override
+  String get faq2Q => 'كيف يدفع العازم؟';
+
+  @override
+  String get faq2A =>
+      'يدفع العازم للمطعم مباشرة، ثم يؤكد المطعم استلام المبلغ، ويمسح العازم رمز التأكيد أو يكتبه لتسجيل الوجبات.';
+
+  @override
+  String get faq3Q => 'كيف أستلم وجبتي؟';
+
+  @override
+  String get faq3A =>
+      'اختر مطعمًا وطبقًا، ثم اعرض رمزك. يمسحه الموظف أو يكتب الأحرف الستة المطبوعة أسفل رمز QR.';
+
+  @override
+  String get faq4Q => 'لماذا انتهت صلاحية رمزي؟';
+
+  @override
+  String get faq4A =>
+      'تبقى الرموز صالحة خمس دقائق حتى لا تُشارك أو يُعاد استخدامها. يمكنك طلب رمز جديد في أي وقت.';
+
+  @override
+  String get faq5Q => 'من يمكنه رؤية اسمي؟';
+
+  @override
+  String get faq5A =>
+      'لا أحد افتراضيًا. تختار من «الخصوصية والبيانات» إن كان المطعم يرى اسمك الأول عند الاستلام.';
+
+  @override
+  String get termsBody =>
+      'استخدام عزوتي\n\nتربط عزوتي بين العازمين والمعزومين والمطاعم المشاركة. يُعدّ المطعم كل وجبة ويقدّمها ويتحمّل مسؤولية جودتها.\n\nالدفع\n\nيدفع العازم للمطعم مباشرة خارج التطبيق، ولا تُسجَّل العزومة إلا بعد أن يؤكد المطعم استلام المبلغ.\n\nالرموز\n\nكل رمز شخصي، ويُستخدم مرة واحدة، وتنتهي صلاحيته بعد خمس دقائق. لا تشارك الرموز ولا تنسخها.\n\nالاستخدام العادل\n\nيستخدم المعزوم رصيده لوجباته فقط، وقد يُغلق الحساب عند إساءة استخدام الرموز أو الرصيد.';
+
+  @override
+  String get privacyBody =>
+      'ما نحتفظ به\n\nيُحفظ اسمك ورقم هاتفك وبريدك وخيارات الإشعارات والخصوصية على هذا الجهاز، وكذلك سجل نشاطك.\n\nما يراه المطعم\n\nيرى المطعم رمز الوجبة والطبق والعدد، ولا يرى اسمك الأول إلا إذا سمحت بذلك. ولا يُذكر اسم العازم الذي يختار العزومة دون اسم.\n\nتحكّمك\n\nيمكنك تعديل بياناتك أو مسح سجل نشاطك أو حذف حسابك في أي وقت من «الخصوصية والبيانات».';
+
+  @override
+  String get enterCodeManually => 'إدخال الرمز يدويًا';
+
+  @override
+  String get enterCodeTitle => 'أدخل الرمز';
+
+  @override
+  String get enterCodeHint => 'اكتب الأحرف الستة المطبوعة أسفل رمز QR.';
+
+  @override
+  String get codeLabel => 'الرمز';
+
+  @override
+  String get submitCode => 'تأكيد الرمز';
+
+  @override
+  String get orLabel => 'أو';
+
+  @override
+  String signUpTitle(String role) {
+    return 'أنشئ حسابك كـ$role';
+  }
+
+  @override
+  String get signUpSubtitle => 'يستغرق أقل من دقيقة.';
+
+  @override
+  String get logInTitle => 'أهلًا بعودتك';
+
+  @override
+  String logInSubtitle(String role) {
+    return 'سجّل الدخول للمتابعة بصفتك $role.';
+  }
+
+  @override
+  String get passwordTooShort => 'استخدم ٨ أحرف على الأقل';
+
+  @override
+  String get showPassword => 'إظهار كلمة المرور';
+
+  @override
+  String get hidePassword => 'إخفاء كلمة المرور';
+
+  @override
+  String get agreePrefix => 'أوافق على';
+
+  @override
+  String get andLabel => 'و';
+
+  @override
+  String get termsRequired => 'وافق على الشروط للمتابعة';
+
+  @override
+  String get haveAccount => 'لديك حساب؟';
+
+  @override
+  String get noAccount => 'جديد في عزوتي؟';
+
+  @override
+  String get payStep1 => 'ادفع المبلغ الإجمالي لصندوق المطعم.';
+
+  @override
+  String get payStep2 => 'يؤكد الموظف الدفع ويعرض عليك رمزًا.';
+
+  @override
+  String get payStep3 => 'امسح الرمز أو اكتبه لتسجيل وجباتك.';
+
+  @override
+  String get sponsorScanHint => 'ضع الرمز الذي يعرضه المطعم داخل الإطار.';
+
+  @override
+  String allowanceOf(String left, String total) {
+    return '$left من $total';
+  }
 }

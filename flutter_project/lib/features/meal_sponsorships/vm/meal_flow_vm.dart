@@ -1,4 +1,6 @@
-// AI-assisted change: Implements inspectable local-only inventory, allowance and one-use QR rules, ready for later server integration.
+// AI-assisted change: Local inventory, allowance and one-use code rules, with typeable short codes, session sign-out and history clearing, ready for later server integration.
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../auth/domain/models/app_role.dart';
 import '../../restaurants/domain/models/restaurant.dart';
@@ -38,8 +40,18 @@ class MealFlowState {
   );
 }
 
+/// Alphabet for typeable codes: no 0/O or 1/I, so codes survive being read
+/// aloud or copied by hand.
+const shortCodeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+/// Upper-cases a typed code and drops spaces, dashes and a leading '#'.
+String normalizeShortCode(String input) =>
+    input.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+
 class MealFlowVm extends Notifier<MealFlowState> {
   final _usedCodes = <String>{};
+  final _usedShortCodes = <String>{};
+  final _random = Random.secure();
   var _serial = 0;
   @override
   MealFlowState build() {
@@ -55,6 +67,36 @@ class MealFlowVm extends Notifier<MealFlowState> {
       ref.read(restaurantRepositoryProvider).find(id);
   void chooseRole(AppRole role) => state = state.copyWith(role: role);
 
+  /// Ends the session: role, codes, history and balances return to their
+  /// starting values. Used by log out and account deletion.
+  void signOut() {
+    final repository = ref.read(restaurantRepositoryProvider);
+    _usedCodes.clear();
+    _usedShortCodes.clear();
+    state = MealFlowState(
+      inventory: Map.unmodifiable(repository.initialInventory),
+      allowance: repository.initialAllowance,
+    );
+  }
+
+  /// Removes past activity without touching balances or active codes.
+  void clearHistory() => state = state.copyWith(history: const []);
+
+  String _newShortCode() {
+    String code;
+    do {
+      code = String.fromCharCodes([
+        for (var i = 0; i < 6; i++)
+          shortCodeAlphabet.codeUnitAt(
+            _random.nextInt(shortCodeAlphabet.length),
+          ),
+      ]);
+    } while (_usedShortCodes.contains(code) ||
+        code == state.guestCode?.shortCode ||
+        code == state.sponsorCode?.shortCode);
+    return code;
+  }
+
   int secondsLeft(MealCode code) =>
       code.expiresAt.difference(now).inSeconds.clamp(0, 300);
 
@@ -68,6 +110,7 @@ class MealFlowVm extends Notifier<MealFlowState> {
     purpose: purpose,
     restaurantId: id,
     expiresAt: now.add(const Duration(minutes: 5)),
+    shortCode: _newShortCode(),
     mealId: mealId,
     quantity: quantity,
   );
@@ -149,6 +192,7 @@ class MealFlowVm extends Notifier<MealFlowState> {
       date: now,
     );
     _usedCodes.add(id);
+    _usedShortCodes.add(code.shortCode);
     // One state assignment keeps all local demo balances consistent.
     state = state.copyWith(
       inventory: {
@@ -172,6 +216,7 @@ class MealFlowVm extends Notifier<MealFlowState> {
       date: now,
     );
     _usedCodes.add(id);
+    _usedShortCodes.add(code.shortCode);
     state = state.copyWith(
       inventory: {
         ...state.inventory,
@@ -182,4 +227,31 @@ class MealFlowVm extends Notifier<MealFlowState> {
     );
     return event;
   }
+
+  /// Resolves a typed short code to the active code of [purpose], applying
+  /// the same rules as a scan.
+  String _idForShortCode(String input, CodePurpose purpose) {
+    final entered = normalizeShortCode(input);
+    if (_usedShortCodes.contains(entered)) {
+      throw const FlowFailure(FlowError.used);
+    }
+    final code = purpose == CodePurpose.redemption
+        ? state.guestCode
+        : state.sponsorCode;
+    if (code == null || code.shortCode != entered) {
+      throw const FlowFailure(FlowError.invalid);
+    }
+    return code.id;
+  }
+
+  /// Restaurant staff typing the guest's code instead of scanning it.
+  MealEvent redeemGuestByShortCode(String input, int restaurantId) =>
+      redeemGuest(_idForShortCode(input, CodePurpose.redemption), restaurantId);
+
+  /// The sponsor typing the restaurant's confirmation code.
+  MealEvent completeSponsorshipByShortCode(String input, int restaurantId) =>
+      completeSponsorship(
+        _idForShortCode(input, CodePurpose.sponsorship),
+        restaurantId,
+      );
 }

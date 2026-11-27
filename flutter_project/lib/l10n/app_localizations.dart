@@ -440,18 +440,6 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get languageLabel;
 
-  /// No description provided for @demoLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Demo'**
-  String get demoLabel;
-
-  /// No description provided for @demoDisclaimer.
-  ///
-  /// In en, this message translates to:
-  /// **'Data, payments and codes are illustrative.'**
-  String get demoDisclaimer;
-
   /// No description provided for @helloLabel.
   ///
   /// In en, this message translates to:
@@ -635,7 +623,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentInstructions.
   ///
   /// In en, this message translates to:
-  /// **'Pay outside the app. The restaurant activates a confirmation code after receiving payment. Scan it to record the sponsorship.'**
+  /// **'Payment happens at the restaurant, outside the app.'**
   String get paymentInstructions;
 
   /// No description provided for @paymentReceived.
@@ -653,7 +641,7 @@ abstract class AppLocalizations {
   /// No description provided for @simulatePayment.
   ///
   /// In en, this message translates to:
-  /// **'Simulate restaurant confirmation'**
+  /// **'Restaurant confirmation'**
   String get simulatePayment;
 
   /// No description provided for @scanSponsorCode.
@@ -719,13 +707,13 @@ abstract class AppLocalizations {
   /// No description provided for @simulateRedemption.
   ///
   /// In en, this message translates to:
-  /// **'Simulate meal redemption'**
+  /// **'Confirm pickup'**
   String get simulateRedemption;
 
   /// No description provided for @simulateSponsorScan.
   ///
   /// In en, this message translates to:
-  /// **'Simulate sponsor scan'**
+  /// **'Sponsor has scanned the code'**
   String get simulateSponsorScan;
 
   /// No description provided for @successSponsorship.
@@ -773,7 +761,7 @@ abstract class AppLocalizations {
   /// No description provided for @changeRole.
   ///
   /// In en, this message translates to:
-  /// **'Switch demo role'**
+  /// **'Account type'**
   String get changeRole;
 
   /// No description provided for @restaurantBalance.
@@ -815,7 +803,7 @@ abstract class AppLocalizations {
   /// No description provided for @emptyHistoryHint.
   ///
   /// In en, this message translates to:
-  /// **'Activity from this demo will appear here.'**
+  /// **'Your activity will appear here.'**
   String get emptyHistoryHint;
 
   /// No description provided for @emptyResults.
@@ -829,12 +817,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear search and filters'**
   String get clearSearch;
-
-  /// No description provided for @backendPending.
-  ///
-  /// In en, this message translates to:
-  /// **'This is a UI demo. Accounts and payments are not connected to a live backend yet.'**
-  String get backendPending;
 
   /// No description provided for @guestAllowanceNote.
   ///
@@ -853,12 +835,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Meal received'**
   String get redemptionHistoryLabel;
-
-  /// No description provided for @demoMapCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'Illustrative map of Amman'**
-  String get demoMapCaption;
 
   /// No description provided for @noMeals.
   ///
@@ -935,7 +911,7 @@ abstract class AppLocalizations {
   /// No description provided for @restaurantScanHint.
   ///
   /// In en, this message translates to:
-  /// **'Create a meal code in the guest demo to try scanning.'**
+  /// **'Hold the guest\'s code inside the frame.'**
   String get restaurantScanHint;
 
   /// No description provided for @fixedPriceHint.
@@ -965,8 +941,578 @@ abstract class AppLocalizations {
   /// No description provided for @simulateGuestScan.
   ///
   /// In en, this message translates to:
-  /// **'Simulate guest-code scan'**
+  /// **'Scan guest code'**
   String get simulateGuestScan;
+
+  /// No description provided for @showAllOnMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all restaurants'**
+  String get showAllOnMap;
+
+  /// No description provided for @mapOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The map needs an internet connection. The list still works.'**
+  String get mapOffline;
+
+  /// No description provided for @mealsLeftLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'meals left this period'**
+  String get mealsLeftLabel;
+
+  /// No description provided for @restaurantsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Participating restaurants · {count}'**
+  String restaurantsCount(String count);
+
+  /// No description provided for @statInvited.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals you gave'**
+  String get statInvited;
+
+  /// No description provided for @statAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals ready now'**
+  String get statAvailable;
+
+  /// No description provided for @statRestaurants.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurants'**
+  String get statRestaurants;
+
+  /// No description provided for @statReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals received'**
+  String get statReceived;
+
+  /// No description provided for @statServed.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals served'**
+  String get statServed;
+
+  /// No description provided for @todayMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'On the table today'**
+  String get todayMeals;
+
+  /// No description provided for @locationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get locationLabel;
+
+  /// No description provided for @recentActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent activity'**
+  String get recentActivity;
+
+  /// No description provided for @memberSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Ezwitti member'**
+  String get memberSince;
+
+  /// No description provided for @onboardSponsorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your invitation reaches someone who needs it'**
+  String get onboardSponsorTitle;
+
+  /// No description provided for @onboardSponsorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a restaurant and how many meals, then pay the restaurant directly.'**
+  String get onboardSponsorMessage;
+
+  /// No description provided for @onboardRestaurantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your kitchen, at the heart of it'**
+  String get onboardRestaurantTitle;
+
+  /// No description provided for @onboardRestaurantMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive sponsored meals and serve each one with a single scan.'**
+  String get onboardRestaurantMessage;
+
+  /// No description provided for @accountSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountSection;
+
+  /// No description provided for @personalInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal information'**
+  String get personalInfo;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fullName;
+
+  /// No description provided for @phoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get phoneNumber;
+
+  /// No description provided for @emailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailAddress;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// No description provided for @changesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved'**
+  String get changesSaved;
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name'**
+  String get nameRequired;
+
+  /// No description provided for @addYourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your name'**
+  String get addYourName;
+
+  /// No description provided for @optionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get optionalLabel;
+
+  /// No description provided for @notificationsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsLabel;
+
+  /// No description provided for @notifyCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Meal code reminders'**
+  String get notifyCodes;
+
+  /// No description provided for @notifyCodesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A reminder before a code expires.'**
+  String get notifyCodesHint;
+
+  /// No description provided for @notifyActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Sponsorship and pickup updates'**
+  String get notifyActivity;
+
+  /// No description provided for @notifyActivityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When a meal is confirmed or collected.'**
+  String get notifyActivityHint;
+
+  /// No description provided for @notifyNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'New restaurants nearby'**
+  String get notifyNearby;
+
+  /// No description provided for @notifyNearbyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When a restaurant joins near you.'**
+  String get notifyNearbyHint;
+
+  /// No description provided for @privacyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy and data'**
+  String get privacyLabel;
+
+  /// No description provided for @anonymousGiving.
+  ///
+  /// In en, this message translates to:
+  /// **'Give anonymously'**
+  String get anonymousGiving;
+
+  /// No description provided for @anonymousGivingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurants and guests never see your name.'**
+  String get anonymousGivingHint;
+
+  /// No description provided for @shareFirstName.
+  ///
+  /// In en, this message translates to:
+  /// **'Share my first name with the restaurant'**
+  String get shareFirstName;
+
+  /// No description provided for @shareFirstNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when you collect a meal.'**
+  String get shareFirstNameHint;
+
+  /// No description provided for @clearHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear activity history'**
+  String get clearHistory;
+
+  /// No description provided for @clearHistoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes past activity from this device.'**
+  String get clearHistoryHint;
+
+  /// No description provided for @historyCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity history cleared'**
+  String get historyCleared;
+
+  /// No description provided for @dangerZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get dangerZone;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently removes your profile, settings and activity.'**
+  String get deleteAccountHint;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, contact details, settings and activity will be removed from this device, and any active code will stop working. This cannot be undone.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteConfirmPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Type {word} to confirm'**
+  String deleteConfirmPrompt(String word);
+
+  /// No description provided for @deleteConfirmWord.
+  ///
+  /// In en, this message translates to:
+  /// **'DELETE'**
+  String get deleteConfirmWord;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted'**
+  String get accountDeleted;
+
+  /// No description provided for @supportLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and support'**
+  String get supportLabel;
+
+  /// No description provided for @helpFaq.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and FAQ'**
+  String get helpFaq;
+
+  /// No description provided for @termsOfUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get termsOfUse;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @aboutApp.
+  ///
+  /// In en, this message translates to:
+  /// **'About Ezwitti'**
+  String get aboutApp;
+
+  /// No description provided for @aboutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Ezwitti helps neighbours share meals with dignity. Sponsors pay participating restaurants directly, and guests choose a dish and collect it with a short-lived code.'**
+  String get aboutBody;
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String versionLabel(String version);
+
+  /// No description provided for @logOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logOut;
+
+  /// No description provided for @logOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out of Ezwitti?'**
+  String get logOutTitle;
+
+  /// No description provided for @logOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current session will end. Your profile and settings stay on this device.'**
+  String get logOutBody;
+
+  /// No description provided for @faq1Q.
+  ///
+  /// In en, this message translates to:
+  /// **'What is Ezwitti?'**
+  String get faq1Q;
+
+  /// No description provided for @faq1A.
+  ///
+  /// In en, this message translates to:
+  /// **'Ezwitti connects people who want to treat someone to a meal with people who would welcome one, through participating restaurants.'**
+  String get faq1A;
+
+  /// No description provided for @faq2Q.
+  ///
+  /// In en, this message translates to:
+  /// **'How does a sponsor pay?'**
+  String get faq2Q;
+
+  /// No description provided for @faq2A.
+  ///
+  /// In en, this message translates to:
+  /// **'The sponsor pays the restaurant directly. The restaurant confirms the payment, and the sponsor scans or types the confirmation code to record the meals.'**
+  String get faq2A;
+
+  /// No description provided for @faq3Q.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I collect a meal?'**
+  String get faq3Q;
+
+  /// No description provided for @faq3A.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a restaurant and a dish, then show your code. Staff scan it, or type the six characters printed under the QR code.'**
+  String get faq3A;
+
+  /// No description provided for @faq4Q.
+  ///
+  /// In en, this message translates to:
+  /// **'Why did my code expire?'**
+  String get faq4Q;
+
+  /// No description provided for @faq4A.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes last five minutes so they cannot be shared or reused. You can get a new one at any time.'**
+  String get faq4A;
+
+  /// No description provided for @faq5Q.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see my name?'**
+  String get faq5Q;
+
+  /// No description provided for @faq5A.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody by default. In Privacy and data you choose whether a restaurant sees your first name when you collect a meal.'**
+  String get faq5A;
+
+  /// No description provided for @termsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Using Ezwitti\n\nEzwitti connects sponsors, guests and participating restaurants. Restaurants prepare and serve every meal and are responsible for its quality.\n\nPayments\n\nSponsors pay restaurants directly, outside the app. A sponsorship is recorded only after the restaurant confirms the payment.\n\nCodes\n\nEach code is personal, works once and expires after five minutes. Do not share or copy codes.\n\nFair use\n\nGuests use their allowance for their own meals. Accounts that misuse codes or allowances may be closed.'**
+  String get termsBody;
+
+  /// No description provided for @privacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What we keep\n\nYour name, phone number, email, notification choices and privacy choices are stored on this device. Your activity history stays on this device too.\n\nWhat restaurants see\n\nRestaurants see a meal code, the dish and the quantity. They see your first name only if you allow it. Sponsors who give anonymously are never named.\n\nYour control\n\nYou can edit your details, clear your activity history or delete your account at any time from Privacy and data.'**
+  String get privacyBody;
+
+  /// No description provided for @enterCodeManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter code instead'**
+  String get enterCodeManually;
+
+  /// No description provided for @enterCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code'**
+  String get enterCodeTitle;
+
+  /// No description provided for @enterCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the six characters printed under the QR code.'**
+  String get enterCodeHint;
+
+  /// No description provided for @codeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get codeLabel;
+
+  /// No description provided for @submitCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm code'**
+  String get submitCode;
+
+  /// No description provided for @orLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get orLabel;
+
+  /// No description provided for @signUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your {role} account'**
+  String signUpTitle(String role);
+
+  /// No description provided for @signUpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'It takes less than a minute.'**
+  String get signUpSubtitle;
+
+  /// No description provided for @logInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get logInTitle;
+
+  /// No description provided for @logInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to continue as {role}.'**
+  String logInSubtitle(String role);
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters'**
+  String get passwordTooShort;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @agreePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the'**
+  String get agreePrefix;
+
+  /// No description provided for @andLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'and'**
+  String get andLabel;
+
+  /// No description provided for @termsRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept the terms to continue'**
+  String get termsRequired;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get haveAccount;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'New to Ezwitti?'**
+  String get noAccount;
+
+  /// No description provided for @payStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the total to the restaurant cashier.'**
+  String get payStep1;
+
+  /// No description provided for @payStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff confirm the payment and show you a code.'**
+  String get payStep2;
+
+  /// No description provided for @payStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan or type that code to record your meals.'**
+  String get payStep3;
+
+  /// No description provided for @sponsorScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the code the restaurant shows you inside the frame.'**
+  String get sponsorScanHint;
+
+  /// No description provided for @allowanceOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{left} of {total}'**
+  String allowanceOf(String left, String total);
 }
 
 class _AppLocalizationsDelegate

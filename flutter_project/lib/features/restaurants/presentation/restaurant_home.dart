@@ -1,8 +1,10 @@
-// AI-assisted change: Gives restaurant staff two distinct native actions rather than a crowded dashboard.
+// AI-assisted change: Gives restaurant staff a large stock figure, two thumb-sized action tiles, a band of real session figures and recent activity.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
+import 'package:intl/intl.dart' show DateFormat;
+import '../../meal_sponsorships/domain/models/meal_code.dart';
 import '../../meal_sponsorships/providers/meal_flow_providers.dart';
 import 'restaurant_actions_page.dart';
 
@@ -13,51 +15,235 @@ class RestaurantHome extends ConsumerWidget {
     final state = ref.watch(mealFlowProvider);
     final s = l10n(context);
     final r = ref.watch(restaurantRepositoryProvider).find(1);
+    final events = state.history.where((e) => e.restaurantId == 1).toList();
+    final served = events
+        .where((e) => e.purpose == CodePurpose.redemption)
+        .fold<int>(0, (sum, e) => sum + e.quantity);
+    final received = events
+        .where((e) => e.purpose == CodePurpose.sponsorship)
+        .fold<int>(0, (sum, e) => sum + e.quantity);
     return ListView(
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
       children: [
         Text(
           r.name(language(context)),
-          style: Theme.of(context).textTheme.headlineSmall,
+          style: Theme.of(context).textTheme.headlineLarge,
+        ),
+        Text(
+          r.area(language(context)),
+          style: const TextStyle(color: AppColors.muted),
         ),
         const SizedBox(height: 22),
-        Surface(
-          child: Column(
+        Container(
+          padding: const EdgeInsets.only(bottom: 18),
+          decoration: const BoxDecoration(
+            border: Border(bottom: BorderSide(color: AppColors.line)),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(s.restaurantBalance),
-              Text(
-                number(context, state.inventory[1]!),
-                style: const TextStyle(
-                  fontSize: 56,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.green,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.restaurantBalance,
+                      style: const TextStyle(color: AppColors.muted),
+                    ),
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(end: state.inventory[1]!.toDouble()),
+                      duration: AppMotion.of(context, AppMotion.slow),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, value, _) => Text(
+                        number(context, value.round()),
+                        style: const TextStyle(
+                          fontSize: 84,
+                          height: 1,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -2,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              Text('${s.mealPrice}: ${money(context, r.price)}'),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    s.mealPrice,
+                    style: const TextStyle(color: AppColors.muted),
+                  ),
+                  Text(
+                    money(context, r.price),
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ],
+              ),
             ],
           ),
         ),
         SectionHeading(s.restaurantActions),
-        FilledButton.icon(
-          icon: const Icon(Icons.qr_code_scanner),
-          label: Text(s.scanGuestCode),
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const GuestScanPage()),
+        const SizedBox(height: 8),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _ActionTile(
+                  icon: Icons.qr_code_scanner,
+                  label: s.scanGuestCode,
+                  dark: true,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const GuestScanPage()),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _ActionTile(
+                  icon: Icons.verified_outlined,
+                  label: s.confirmSponsorship,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const RestaurantConfirmPage(),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 14),
-        OutlinedButton.icon(
-          icon: const Icon(Icons.qr_code_2),
-          label: Text(s.confirmSponsorship),
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const RestaurantConfirmPage()),
+        StatBand(
+          accent: AppColors.oliveLight,
+          stats: [
+            (number(context, served), s.statServed),
+            (number(context, received), s.statReceived),
+          ],
+        ),
+        SectionHeading(s.recentActivity),
+        if (events.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              s.emptyHistoryHint,
+              style: const TextStyle(color: AppColors.muted),
+            ),
+          ),
+        for (final (i, e) in events.take(4).indexed)
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: BoxDecoration(
+              border: i < events.take(4).length - 1
+                  ? const Border(bottom: BorderSide(color: AppColors.line))
+                  : null,
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: e.purpose == CodePurpose.sponsorship
+                        ? AppColors.claySoft
+                        : AppColors.oliveSoft,
+                  ),
+                  child: Icon(
+                    e.purpose == CodePurpose.sponsorship
+                        ? Icons.favorite_outline
+                        : Icons.restaurant,
+                    size: 18,
+                    color: e.purpose == CodePurpose.sponsorship
+                        ? AppColors.clay
+                        : AppColors.olive,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        e.purpose == CodePurpose.sponsorship
+                            ? s.sponsorHistoryLabel
+                            : s.mealServed,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      Text(
+                        DateFormat.jm(language(context)).format(e.date),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                Text(
+                  '× ${number(context, e.quantity)}',
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        const SizedBox(height: 18),
+        Text(s.fixedPriceHint, style: Theme.of(context).textTheme.bodySmall),
+      ],
+    );
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.dark = false,
+  });
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool dark;
+  @override
+  Widget build(BuildContext context) {
+    final fg = dark ? AppColors.paper : AppColors.ink;
+    final iconColor = fg;
+    return Semantics(
+      button: true,
+      child: Pressable(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 148),
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: dark ? AppColors.ink : AppColors.mist,
+            borderRadius: BorderRadius.circular(AppRadii.large),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Icon(icon, color: iconColor, size: 30),
+              const SizedBox(height: 24),
+              Text(
+                label,
+                style: TextStyle(
+                  color: fg,
+                  fontSize: 17,
+                  height: 1.25,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 26),
-        Text(s.fixedPriceHint, style: const TextStyle(color: AppColors.muted)),
-      ],
+      ),
     );
   }
 }

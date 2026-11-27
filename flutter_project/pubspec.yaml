@@ -1,4 +1,4 @@
-# AI-assisted change: Bundles the reference imagery and licensed Arabic typography for the native Flutter interface.
+# AI-assisted change: Bundles the reference imagery and licensed Arabic typography, and adds flutter_map/latlong2 for the real OpenStreetMap restaurant map.
 name: ezwitti
 description: Ezwitti Flutter application foundation.
 publish_to: none
@@ -13,9 +13,11 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  flutter_map: ^8.3.2
   flutter_riverpod: ^3.2.1
   get_it: ^9.0.5
   intl: ^0.20.2
+  latlong2: ^0.10.1
   qr_flutter: ^4.1.0
   shared_preferences: ^2.5.3
 

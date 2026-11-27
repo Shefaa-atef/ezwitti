@@ -1,10 +1,13 @@
-// AI-assisted change: Keeps restaurant payment confirmation separate from guest-code scanning in the native demo.
+// AI-assisted change: Keeps restaurant payment confirmation separate from guest-code scanning, with the shared rolling stepper, a drawn scanner viewfinder, and typed code entry as an alternative to scanning.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
 import '../../meal_sponsorships/domain/models/meal_code.dart';
+import '../../meal_sponsorships/presentation/sponsorship_page.dart';
 import '../../meal_sponsorships/providers/meal_flow_providers.dart';
+import '../../meal_redemptions/presentation/code_entry.dart';
 import '../../meal_redemptions/presentation/meal_code_page.dart';
 
 class RestaurantConfirmPage extends ConsumerStatefulWidget {
@@ -24,60 +27,42 @@ class _RestaurantConfirmPageState extends ConsumerState<RestaurantConfirmPage> {
     return Scaffold(
       appBar: AppBar(title: Text(s.confirmSponsorship)),
       body: ListView(
-        padding: const EdgeInsets.all(22),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         children: [
-          const DemoNote(),
-          Text(s.quantityLabel, style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 18),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              IconButton(
-                tooltip: s.increaseLabel,
-                onPressed: quantity < 50
-                    ? () => setState(() => quantity++)
-                    : null,
-                icon: const Icon(Icons.add_circle_outline),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Text(
-                  number(context, quantity),
-                  style: Theme.of(context).textTheme.headlineLarge,
-                ),
-              ),
-              IconButton(
-                tooltip: s.decreaseLabel,
-                onPressed: quantity > 1
-                    ? () => setState(() => quantity--)
-                    : null,
-                icon: const Icon(Icons.remove_circle_outline),
-              ),
-            ],
+          const SizedBox(height: 16),
+          Text(
+            s.quantityLabel,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.muted, fontSize: 16),
+          ),
+          QuantityStepper(
+            value: quantity,
+            onChanged: (value) => setState(() => quantity = value),
           ),
           const SizedBox(height: 24),
-          Surface(
-            child: Column(
-              children: [
-                Text(s.totalLabel),
-                Text(
-                  money(context, r.price * quantity),
-                  style: Theme.of(context).textTheme.headlineLarge,
-                ),
-              ],
-            ),
+          FactRow(
+            label: s.totalLabel,
+            value: money(context, r.price * quantity),
+            emphasis: true,
           ),
           const SizedBox(height: 20),
-          CheckboxListTile(
-            contentPadding: EdgeInsets.zero,
-            value: paid,
-            onChanged: (value) => setState(() => paid = value ?? false),
-            title: Text(s.paymentReceived),
+          Surface(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            child: CheckboxListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+              controlAffinity: ListTileControlAffinity.leading,
+              value: paid,
+              onChanged: (value) {
+                HapticFeedback.selectionClick();
+                setState(() => paid = value ?? false);
+              },
+              title: Text(s.paymentReceived),
+            ),
           ),
         ],
       ),
       bottomNavigationBar: SafeArea(
-        minimum: const EdgeInsets.all(20),
+        minimum: const EdgeInsets.fromLTRB(20, 8, 20, 16),
         child: FilledButton(
           onPressed: paid
               ? () {
@@ -89,6 +74,7 @@ class _RestaurantConfirmPageState extends ConsumerState<RestaurantConfirmPage> {
                           quantity,
                           paymentReceived: paid,
                         );
+                    HapticFeedback.mediumImpact();
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -114,44 +100,70 @@ class GuestScanPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final s = l10n(context);
     final code = ref.watch(mealFlowProvider).guestCode;
+    void showReceipt(MealEvent event) => Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => MealReceiptPage(event: event)),
+    );
     final content = ListView(
-      padding: const EdgeInsets.all(22),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
-        if (!embedded) const DemoNote(),
-        Container(
-          height: 210,
-          decoration: BoxDecoration(
-            color: AppColors.ink,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: const Icon(
-            Icons.qr_code_scanner,
-            color: Colors.white,
-            size: 100,
-          ),
+        const ScanViewfinder(),
+        const SizedBox(height: 22),
+        Text(
+          s.restaurantScanHint,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.muted),
         ),
-        const SizedBox(height: 24),
-        Text(s.restaurantScanHint, textAlign: TextAlign.center),
-        const SizedBox(height: 24),
-        FilledButton(
+        const SizedBox(height: 22),
+        FilledButton.icon(
+          icon: const Icon(Icons.qr_code_scanner),
           onPressed: code == null
               ? null
               : () {
                   try {
-                    final event = ref
-                        .read(mealFlowProvider.notifier)
-                        .redeemGuest(code.id, 1);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => MealReceiptPage(event: event),
-                      ),
+                    showReceipt(
+                      ref
+                          .read(mealFlowProvider.notifier)
+                          .redeemGuest(code.id, 1),
                     );
                   } on FlowFailure catch (error) {
                     showFlowError(context, error);
                   }
                 },
-          child: Text(s.simulateGuestScan),
+          label: Text(s.simulateGuestScan),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 22),
+          child: Row(
+            children: [
+              const Expanded(child: Divider()),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  s.orLabel,
+                  style: const TextStyle(color: AppColors.muted),
+                ),
+              ),
+              const Expanded(child: Divider()),
+            ],
+          ),
+        ),
+        // Staff type the six characters printed under the guest's QR.
+        ManualCodeEntry(
+          onSubmit: (entered) {
+            try {
+              showReceipt(
+                ref
+                    .read(mealFlowProvider.notifier)
+                    .redeemGuestByShortCode(entered, 1),
+              );
+              return true;
+            } on FlowFailure catch (error) {
+              showFlowError(context, error);
+              return false;
+            }
+          },
         ),
       ],
     );

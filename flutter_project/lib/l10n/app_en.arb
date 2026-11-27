@@ -56,8 +56,6 @@
   "roleGuestHint": "Choose an available meal.",
   "roleRestaurantHint": "Serve meals through Ezwitti.",
   "languageLabel": "Language",
-  "demoLabel": "Demo",
-  "demoDisclaimer": "Data, payments and codes are illustrative.",
   "helloLabel": "Welcome",
   "chooseRestaurant": "Choose a restaurant",
   "inviteMeal": "Invite someone to a meal",
@@ -88,10 +86,10 @@
   "totalLabel": "Total",
   "continueLabel": "Continue",
   "payRestaurant": "Pay the restaurant directly",
-  "paymentInstructions": "Pay outside the app. The restaurant activates a confirmation code after receiving payment. Scan it to record the sponsorship.",
+  "paymentInstructions": "Payment happens at the restaurant, outside the app.",
   "paymentReceived": "I have confirmed receipt of payment",
   "activateSponsorCode": "Activate confirmation code",
-  "simulatePayment": "Simulate restaurant confirmation",
+  "simulatePayment": "Restaurant confirmation",
   "scanSponsorCode": "Scan restaurant code",
   "scanGuestCode": "Scan guest code",
   "confirmSponsorship": "Confirm sponsorship",
@@ -102,8 +100,8 @@
   "expiresLabel": "Time remaining",
   "qrInstructions": "Show this code to restaurant staff to receive your meal.",
   "sponsorQrInstructions": "The sponsor scans this code to record meals after payment confirmation.",
-  "simulateRedemption": "Simulate meal redemption",
-  "simulateSponsorScan": "Simulate sponsor scan",
+  "simulateRedemption": "Confirm pickup",
+  "simulateSponsorScan": "Sponsor has scanned the code",
   "successSponsorship": "Sponsorship recorded",
   "successRedemption": "Enjoy your meal",
   "homeLabel": "Home",
@@ -111,21 +109,19 @@
   "historyLabel": "History",
   "profileLabel": "Account",
   "settingsLabel": "Settings",
-  "changeRole": "Switch demo role",
+  "changeRole": "Account type",
   "restaurantBalance": "Available meals",
   "restaurantActions": "Restaurant actions",
   "noActiveCode": "No active code",
   "noActiveCodeHint": "Choose a meal from a restaurant first.",
   "viewRestaurants": "Browse restaurants",
   "emptyHistory": "No activity yet",
-  "emptyHistoryHint": "Activity from this demo will appear here.",
+  "emptyHistoryHint": "Your activity will appear here.",
   "emptyResults": "No restaurants found",
   "clearSearch": "Clear search and filters",
-  "backendPending": "This is a UI demo. Accounts and payments are not connected to a live backend yet.",
   "guestAllowanceNote": "Your allowance for the current period.",
   "sponsorHistoryLabel": "Meal sponsorship",
   "redemptionHistoryLabel": "Meal received",
-  "demoMapCaption": "Illustrative map of Amman",
   "noMeals": "No meals available",
   "errorExpiredCode": "This code has expired. Get a new one.",
   "errorUsedCode": "This code has already been used.",
@@ -138,7 +134,7 @@
   "errorQuantity": "Choose between 1 and 50 meals.",
   "confirmLabel": "Confirm",
   "mealServed": "Meal served",
-  "restaurantScanHint": "Create a meal code in the guest demo to try scanning.",
+  "restaurantScanHint": "Hold the guest's code inside the frame.",
   "fixedPriceHint": "One fixed price applies to all restaurant meals.",
   "@availableCount": {
     "placeholders": {
@@ -157,5 +153,145 @@
   "increaseLabel": "Increase",
   "decreaseLabel": "Decrease",
   "scanLabel": "Scan",
-  "simulateGuestScan": "Simulate guest-code scan"
+  "simulateGuestScan": "Scan guest code",
+  "showAllOnMap": "Show all restaurants",
+  "mapOffline": "The map needs an internet connection. The list still works.",
+  "mealsLeftLabel": "meals left this period",
+  "restaurantsCount": "Participating restaurants · {count}",
+  "statInvited": "Meals you gave",
+  "statAvailable": "Meals ready now",
+  "statRestaurants": "Restaurants",
+  "statReceived": "Meals received",
+  "statServed": "Meals served",
+  "todayMeals": "On the table today",
+  "locationLabel": "Location",
+  "recentActivity": "Recent activity",
+  "memberSince": "Ezwitti member",
+  "@restaurantsCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardSponsorTitle": "Your invitation reaches someone who needs it",
+  "onboardSponsorMessage": "Choose a restaurant and how many meals, then pay the restaurant directly.",
+  "onboardRestaurantTitle": "Your kitchen, at the heart of it",
+  "onboardRestaurantMessage": "Receive sponsored meals and serve each one with a single scan.",
+  "accountSection": "Account",
+  "personalInfo": "Personal information",
+  "fullName": "Full name",
+  "phoneNumber": "Phone number",
+  "emailAddress": "Email",
+  "saveChanges": "Save changes",
+  "changesSaved": "Changes saved",
+  "nameRequired": "Enter your name",
+  "addYourName": "Add your name",
+  "optionalLabel": "Optional",
+  "notificationsLabel": "Notifications",
+  "notifyCodes": "Meal code reminders",
+  "notifyCodesHint": "A reminder before a code expires.",
+  "notifyActivity": "Sponsorship and pickup updates",
+  "notifyActivityHint": "When a meal is confirmed or collected.",
+  "notifyNearby": "New restaurants nearby",
+  "notifyNearbyHint": "When a restaurant joins near you.",
+  "privacyLabel": "Privacy and data",
+  "anonymousGiving": "Give anonymously",
+  "anonymousGivingHint": "Restaurants and guests never see your name.",
+  "shareFirstName": "Share my first name with the restaurant",
+  "shareFirstNameHint": "Only when you collect a meal.",
+  "clearHistory": "Clear activity history",
+  "clearHistoryHint": "Removes past activity from this device.",
+  "historyCleared": "Activity history cleared",
+  "dangerZone": "Delete account",
+  "deleteAccount": "Delete account",
+  "deleteAccountHint": "Permanently removes your profile, settings and activity.",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountBody": "Your name, contact details, settings and activity will be removed from this device, and any active code will stop working. This cannot be undone.",
+  "deleteConfirmPrompt": "Type {word} to confirm",
+  "deleteConfirmWord": "DELETE",
+  "accountDeleted": "Your account was deleted",
+  "supportLabel": "Help and support",
+  "helpFaq": "Help and FAQ",
+  "termsOfUse": "Terms of use",
+  "privacyPolicy": "Privacy policy",
+  "aboutApp": "About Ezwitti",
+  "aboutBody": "Ezwitti helps neighbours share meals with dignity. Sponsors pay participating restaurants directly, and guests choose a dish and collect it with a short-lived code.",
+  "versionLabel": "Version {version}",
+  "logOut": "Log out",
+  "logOutTitle": "Log out of Ezwitti?",
+  "logOutBody": "Your current session will end. Your profile and settings stay on this device.",
+  "faq1Q": "What is Ezwitti?",
+  "faq1A": "Ezwitti connects people who want to treat someone to a meal with people who would welcome one, through participating restaurants.",
+  "faq2Q": "How does a sponsor pay?",
+  "faq2A": "The sponsor pays the restaurant directly. The restaurant confirms the payment, and the sponsor scans or types the confirmation code to record the meals.",
+  "faq3Q": "How do I collect a meal?",
+  "faq3A": "Choose a restaurant and a dish, then show your code. Staff scan it, or type the six characters printed under the QR code.",
+  "faq4Q": "Why did my code expire?",
+  "faq4A": "Codes last five minutes so they cannot be shared or reused. You can get a new one at any time.",
+  "faq5Q": "Who can see my name?",
+  "faq5A": "Nobody by default. In Privacy and data you choose whether a restaurant sees your first name when you collect a meal.",
+  "termsBody": "Using Ezwitti\n\nEzwitti connects sponsors, guests and participating restaurants. Restaurants prepare and serve every meal and are responsible for its quality.\n\nPayments\n\nSponsors pay restaurants directly, outside the app. A sponsorship is recorded only after the restaurant confirms the payment.\n\nCodes\n\nEach code is personal, works once and expires after five minutes. Do not share or copy codes.\n\nFair use\n\nGuests use their allowance for their own meals. Accounts that misuse codes or allowances may be closed.",
+  "privacyBody": "What we keep\n\nYour name, phone number, email, notification choices and privacy choices are stored on this device. Your activity history stays on this device too.\n\nWhat restaurants see\n\nRestaurants see a meal code, the dish and the quantity. They see your first name only if you allow it. Sponsors who give anonymously are never named.\n\nYour control\n\nYou can edit your details, clear your activity history or delete your account at any time from Privacy and data.",
+  "enterCodeManually": "Enter code instead",
+  "enterCodeTitle": "Enter the code",
+  "enterCodeHint": "Type the six characters printed under the QR code.",
+  "codeLabel": "Code",
+  "submitCode": "Confirm code",
+  "orLabel": "or",
+  "@deleteConfirmPrompt": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "signUpTitle": "Create your {role} account",
+  "signUpSubtitle": "It takes less than a minute.",
+  "logInTitle": "Welcome back",
+  "logInSubtitle": "Log in to continue as {role}.",
+  "passwordTooShort": "Use at least 8 characters",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "agreePrefix": "I agree to the",
+  "andLabel": "and",
+  "termsRequired": "Accept the terms to continue",
+  "haveAccount": "Already have an account?",
+  "noAccount": "New to Ezwitti?",
+  "payStep1": "Pay the total to the restaurant cashier.",
+  "payStep2": "Staff confirm the payment and show you a code.",
+  "payStep3": "Scan or type that code to record your meals.",
+  "sponsorScanHint": "Hold the code the restaurant shows you inside the frame.",
+  "allowanceOf": "{left} of {total}",
+  "@signUpTitle": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "@logInSubtitle": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "@allowanceOf": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  }
 }

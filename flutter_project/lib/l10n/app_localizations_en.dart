@@ -189,12 +189,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageLabel => 'Language';
 
   @override
-  String get demoLabel => 'Demo';
-
-  @override
-  String get demoDisclaimer => 'Data, payments and codes are illustrative.';
-
-  @override
   String get helloLabel => 'Welcome';
 
   @override
@@ -291,7 +285,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentInstructions =>
-      'Pay outside the app. The restaurant activates a confirmation code after receiving payment. Scan it to record the sponsorship.';
+      'Payment happens at the restaurant, outside the app.';
 
   @override
   String get paymentReceived => 'I have confirmed receipt of payment';
@@ -300,7 +294,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activateSponsorCode => 'Activate confirmation code';
 
   @override
-  String get simulatePayment => 'Simulate restaurant confirmation';
+  String get simulatePayment => 'Restaurant confirmation';
 
   @override
   String get scanSponsorCode => 'Scan restaurant code';
@@ -335,10 +329,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The sponsor scans this code to record meals after payment confirmation.';
 
   @override
-  String get simulateRedemption => 'Simulate meal redemption';
+  String get simulateRedemption => 'Confirm pickup';
 
   @override
-  String get simulateSponsorScan => 'Simulate sponsor scan';
+  String get simulateSponsorScan => 'Sponsor has scanned the code';
 
   @override
   String get successSponsorship => 'Sponsorship recorded';
@@ -362,7 +356,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLabel => 'Settings';
 
   @override
-  String get changeRole => 'Switch demo role';
+  String get changeRole => 'Account type';
 
   @override
   String get restaurantBalance => 'Available meals';
@@ -383,17 +377,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emptyHistory => 'No activity yet';
 
   @override
-  String get emptyHistoryHint => 'Activity from this demo will appear here.';
+  String get emptyHistoryHint => 'Your activity will appear here.';
 
   @override
   String get emptyResults => 'No restaurants found';
 
   @override
   String get clearSearch => 'Clear search and filters';
-
-  @override
-  String get backendPending =>
-      'This is a UI demo. Accounts and payments are not connected to a live backend yet.';
 
   @override
   String get guestAllowanceNote => 'Your allowance for the current period.';
@@ -403,9 +393,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get redemptionHistoryLabel => 'Meal received';
-
-  @override
-  String get demoMapCaption => 'Illustrative map of Amman';
 
   @override
   String get noMeals => 'No meals available';
@@ -445,8 +432,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mealServed => 'Meal served';
 
   @override
-  String get restaurantScanHint =>
-      'Create a meal code in the guest demo to try scanning.';
+  String get restaurantScanHint => 'Hold the guest\'s code inside the frame.';
 
   @override
   String get fixedPriceHint =>
@@ -462,5 +448,320 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scanLabel => 'Scan';
 
   @override
-  String get simulateGuestScan => 'Simulate guest-code scan';
+  String get simulateGuestScan => 'Scan guest code';
+
+  @override
+  String get showAllOnMap => 'Show all restaurants';
+
+  @override
+  String get mapOffline =>
+      'The map needs an internet connection. The list still works.';
+
+  @override
+  String get mealsLeftLabel => 'meals left this period';
+
+  @override
+  String restaurantsCount(String count) {
+    return 'Participating restaurants · $count';
+  }
+
+  @override
+  String get statInvited => 'Meals you gave';
+
+  @override
+  String get statAvailable => 'Meals ready now';
+
+  @override
+  String get statRestaurants => 'Restaurants';
+
+  @override
+  String get statReceived => 'Meals received';
+
+  @override
+  String get statServed => 'Meals served';
+
+  @override
+  String get todayMeals => 'On the table today';
+
+  @override
+  String get locationLabel => 'Location';
+
+  @override
+  String get recentActivity => 'Recent activity';
+
+  @override
+  String get memberSince => 'Ezwitti member';
+
+  @override
+  String get onboardSponsorTitle =>
+      'Your invitation reaches someone who needs it';
+
+  @override
+  String get onboardSponsorMessage =>
+      'Choose a restaurant and how many meals, then pay the restaurant directly.';
+
+  @override
+  String get onboardRestaurantTitle => 'Your kitchen, at the heart of it';
+
+  @override
+  String get onboardRestaurantMessage =>
+      'Receive sponsored meals and serve each one with a single scan.';
+
+  @override
+  String get accountSection => 'Account';
+
+  @override
+  String get personalInfo => 'Personal information';
+
+  @override
+  String get fullName => 'Full name';
+
+  @override
+  String get phoneNumber => 'Phone number';
+
+  @override
+  String get emailAddress => 'Email';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get changesSaved => 'Changes saved';
+
+  @override
+  String get nameRequired => 'Enter your name';
+
+  @override
+  String get addYourName => 'Add your name';
+
+  @override
+  String get optionalLabel => 'Optional';
+
+  @override
+  String get notificationsLabel => 'Notifications';
+
+  @override
+  String get notifyCodes => 'Meal code reminders';
+
+  @override
+  String get notifyCodesHint => 'A reminder before a code expires.';
+
+  @override
+  String get notifyActivity => 'Sponsorship and pickup updates';
+
+  @override
+  String get notifyActivityHint => 'When a meal is confirmed or collected.';
+
+  @override
+  String get notifyNearby => 'New restaurants nearby';
+
+  @override
+  String get notifyNearbyHint => 'When a restaurant joins near you.';
+
+  @override
+  String get privacyLabel => 'Privacy and data';
+
+  @override
+  String get anonymousGiving => 'Give anonymously';
+
+  @override
+  String get anonymousGivingHint =>
+      'Restaurants and guests never see your name.';
+
+  @override
+  String get shareFirstName => 'Share my first name with the restaurant';
+
+  @override
+  String get shareFirstNameHint => 'Only when you collect a meal.';
+
+  @override
+  String get clearHistory => 'Clear activity history';
+
+  @override
+  String get clearHistoryHint => 'Removes past activity from this device.';
+
+  @override
+  String get historyCleared => 'Activity history cleared';
+
+  @override
+  String get dangerZone => 'Delete account';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountHint =>
+      'Permanently removes your profile, settings and activity.';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'Your name, contact details, settings and activity will be removed from this device, and any active code will stop working. This cannot be undone.';
+
+  @override
+  String deleteConfirmPrompt(String word) {
+    return 'Type $word to confirm';
+  }
+
+  @override
+  String get deleteConfirmWord => 'DELETE';
+
+  @override
+  String get accountDeleted => 'Your account was deleted';
+
+  @override
+  String get supportLabel => 'Help and support';
+
+  @override
+  String get helpFaq => 'Help and FAQ';
+
+  @override
+  String get termsOfUse => 'Terms of use';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get aboutApp => 'About Ezwitti';
+
+  @override
+  String get aboutBody =>
+      'Ezwitti helps neighbours share meals with dignity. Sponsors pay participating restaurants directly, and guests choose a dish and collect it with a short-lived code.';
+
+  @override
+  String versionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get logOut => 'Log out';
+
+  @override
+  String get logOutTitle => 'Log out of Ezwitti?';
+
+  @override
+  String get logOutBody =>
+      'Your current session will end. Your profile and settings stay on this device.';
+
+  @override
+  String get faq1Q => 'What is Ezwitti?';
+
+  @override
+  String get faq1A =>
+      'Ezwitti connects people who want to treat someone to a meal with people who would welcome one, through participating restaurants.';
+
+  @override
+  String get faq2Q => 'How does a sponsor pay?';
+
+  @override
+  String get faq2A =>
+      'The sponsor pays the restaurant directly. The restaurant confirms the payment, and the sponsor scans or types the confirmation code to record the meals.';
+
+  @override
+  String get faq3Q => 'How do I collect a meal?';
+
+  @override
+  String get faq3A =>
+      'Choose a restaurant and a dish, then show your code. Staff scan it, or type the six characters printed under the QR code.';
+
+  @override
+  String get faq4Q => 'Why did my code expire?';
+
+  @override
+  String get faq4A =>
+      'Codes last five minutes so they cannot be shared or reused. You can get a new one at any time.';
+
+  @override
+  String get faq5Q => 'Who can see my name?';
+
+  @override
+  String get faq5A =>
+      'Nobody by default. In Privacy and data you choose whether a restaurant sees your first name when you collect a meal.';
+
+  @override
+  String get termsBody =>
+      'Using Ezwitti\n\nEzwitti connects sponsors, guests and participating restaurants. Restaurants prepare and serve every meal and are responsible for its quality.\n\nPayments\n\nSponsors pay restaurants directly, outside the app. A sponsorship is recorded only after the restaurant confirms the payment.\n\nCodes\n\nEach code is personal, works once and expires after five minutes. Do not share or copy codes.\n\nFair use\n\nGuests use their allowance for their own meals. Accounts that misuse codes or allowances may be closed.';
+
+  @override
+  String get privacyBody =>
+      'What we keep\n\nYour name, phone number, email, notification choices and privacy choices are stored on this device. Your activity history stays on this device too.\n\nWhat restaurants see\n\nRestaurants see a meal code, the dish and the quantity. They see your first name only if you allow it. Sponsors who give anonymously are never named.\n\nYour control\n\nYou can edit your details, clear your activity history or delete your account at any time from Privacy and data.';
+
+  @override
+  String get enterCodeManually => 'Enter code instead';
+
+  @override
+  String get enterCodeTitle => 'Enter the code';
+
+  @override
+  String get enterCodeHint =>
+      'Type the six characters printed under the QR code.';
+
+  @override
+  String get codeLabel => 'Code';
+
+  @override
+  String get submitCode => 'Confirm code';
+
+  @override
+  String get orLabel => 'or';
+
+  @override
+  String signUpTitle(String role) {
+    return 'Create your $role account';
+  }
+
+  @override
+  String get signUpSubtitle => 'It takes less than a minute.';
+
+  @override
+  String get logInTitle => 'Welcome back';
+
+  @override
+  String logInSubtitle(String role) {
+    return 'Log in to continue as $role.';
+  }
+
+  @override
+  String get passwordTooShort => 'Use at least 8 characters';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get agreePrefix => 'I agree to the';
+
+  @override
+  String get andLabel => 'and';
+
+  @override
+  String get termsRequired => 'Accept the terms to continue';
+
+  @override
+  String get haveAccount => 'Already have an account?';
+
+  @override
+  String get noAccount => 'New to Ezwitti?';
+
+  @override
+  String get payStep1 => 'Pay the total to the restaurant cashier.';
+
+  @override
+  String get payStep2 => 'Staff confirm the payment and show you a code.';
+
+  @override
+  String get payStep3 => 'Scan or type that code to record your meals.';
+
+  @override
+  String get sponsorScanHint =>
+      'Hold the code the restaurant shows you inside the frame.';
+
+  @override
+  String allowanceOf(String left, String total) {
+    return '$left of $total';
+  }
 }

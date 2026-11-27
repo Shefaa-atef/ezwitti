@@ -1,6 +1,7 @@
-// AI-assisted change: Verifies the demo transaction rules and immutable balances under failure, expiry and replay.
+// AI-assisted change: Verifies the transaction rules, typed short codes, sign-out and immutable balances under failure, expiry and replay.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ezwitti/features/auth/domain/models/app_role.dart';
 import 'package:ezwitti/features/meal_sponsorships/domain/models/meal_code.dart';
 import 'package:ezwitti/features/meal_sponsorships/providers/meal_flow_providers.dart';
 import 'package:ezwitti/features/meal_sponsorships/vm/meal_flow_vm.dart';
@@ -155,5 +156,66 @@ void main() {
       throwsA(failure(FlowError.noInventory)),
     );
     expect(empty.read(mealFlowProvider).inventory[1], 0);
+  });
+
+  test('a typed short code redeems exactly like a scan', () {
+    final code = vm.issueGuestCode(1, 'chicken');
+    expect(code.shortCode, hasLength(6));
+    expect(code.shortCode.split('').every(shortCodeAlphabet.contains), isTrue);
+    final spaced =
+        '${code.shortCode.substring(0, 3).toLowerCase()} ${code.shortCode.substring(3)}';
+    final event = vm.redeemGuestByShortCode(spaced, 1);
+    expect(event.mealId, 'chicken');
+    expect(container.read(mealFlowProvider).inventory[1], 17);
+    expect(
+      () => vm.redeemGuestByShortCode(code.shortCode, 1),
+      throwsA(failure(FlowError.used)),
+    );
+  });
+
+  test(
+    'typed codes reject unknown, wrong-restaurant and wrong-purpose codes',
+    () {
+      final guest = vm.issueGuestCode(1, 'chicken');
+      expect(
+        () => vm.redeemGuestByShortCode('ZZZZZZ', 1),
+        throwsA(failure(FlowError.invalid)),
+      );
+      expect(
+        () => vm.redeemGuestByShortCode(guest.shortCode, 2),
+        throwsA(failure(FlowError.wrongRestaurant)),
+      );
+      expect(
+        () => vm.completeSponsorshipByShortCode(guest.shortCode, 1),
+        throwsA(failure(FlowError.invalid)),
+      );
+      final sponsor = vm.activateSponsorship(1, 3, paymentReceived: true);
+      expect(sponsor.shortCode, isNot(guest.shortCode));
+      vm.completeSponsorshipByShortCode(sponsor.shortCode, 1);
+      expect(container.read(mealFlowProvider).inventory[1], 21);
+    },
+  );
+
+  test('typed codes expire with the code', () {
+    final code = vm.issueGuestCode(1, 'chicken');
+    now = now.add(const Duration(minutes: 5));
+    expect(
+      () => vm.redeemGuestByShortCode(code.shortCode, 1),
+      throwsA(failure(FlowError.expired)),
+    );
+  });
+
+  test('sign-out and clearing history reset the session', () {
+    vm.chooseRole(AppRole.guest);
+    vm.redeemGuest(vm.issueGuestCode(1, 'chicken').id, 1);
+    vm.clearHistory();
+    expect(container.read(mealFlowProvider).history, isEmpty);
+    expect(container.read(mealFlowProvider).allowance, 1);
+    vm.signOut();
+    final state = container.read(mealFlowProvider);
+    expect(state.role, isNull);
+    expect(state.allowance, 2);
+    expect(state.inventory[1], 18);
+    expect(state.guestCode, isNull);
   });
 }
