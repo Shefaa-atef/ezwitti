@@ -1,4 +1,4 @@
-# AI-assisted change: keep local dependencies, builds, credentials, and signing material out of Git.
+# AI-assisted change: keep local dependencies, builds, credentials (including the Flutter live-mode settings), and signing material out of Git.
 **/node_modules/
 **/.dart_tool/
 **/build/
@@ -10,6 +10,8 @@
 **/.env.*
 !**/.env.example
 !**/.env.sample
+# Flutter live-mode settings (Supabase URL and key); commit only the example.
+flutter_project/config/dart_defines.json
 **/local.properties
 **/key.properties
 *.jks

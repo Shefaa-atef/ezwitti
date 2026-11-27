@@ -54,7 +54,7 @@ void main() {
     () {
       final before = container.read(mealFlowProvider);
       final code = vm.issueGuestCode(1, 'chicken');
-      expect(code.payload, startsWith('ezwitti-demo:redemption:'));
+      expect(code.payload, 'ezwitti:${code.shortCode}');
       expect(container.read(mealFlowProvider).inventory[1], 18);
       vm.redeemGuest(code.id, 1);
       final after = container.read(mealFlowProvider);

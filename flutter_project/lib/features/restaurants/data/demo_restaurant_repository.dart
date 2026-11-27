@@ -1,12 +1,15 @@
-// AI-assisted change: Supplies illustrative restaurant content, with approximate neighbourhood coordinates in Amman, while the real API remains unconnected.
+// AI-assisted change: On-device restaurant data used when the app runs without the backend, with approximate neighbourhood coordinates in Amman.
 import '../domain/models/restaurant.dart';
+import 'restaurant_repository.dart';
 
-class DemoRestaurantRepository {
+class DemoRestaurantRepository extends RestaurantRepository {
   DemoRestaurantRepository({
     this.initialInventory = const {1: 18, 2: 7, 3: 12, 4: 0},
     this.initialAllowance = 2,
   });
+  @override
   final Map<int, int> initialInventory;
+  @override
   final int initialAllowance;
   static const chicken = Meal(
     id: 'chicken',
@@ -41,6 +44,7 @@ class DemoRestaurantRepository {
     image: 'assets/images/falafel.png',
     available: false,
   );
+  @override
   final List<Restaurant> restaurants = const [
     Restaurant(
       id: 1,
@@ -98,5 +102,4 @@ class DemoRestaurantRepository {
       open: false,
     ),
   ];
-  Restaurant find(int id) => restaurants.firstWhere((r) => r.id == id);
 }

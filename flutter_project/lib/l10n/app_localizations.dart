@@ -1513,6 +1513,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{left} of {total}'**
   String allowanceOf(String left, String total);
+
+  /// No description provided for @errorNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'The service is not set up yet. Try again later.'**
+  String get errorNotConfigured;
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or password is incorrect.'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists. Log in instead.'**
+  String get errorEmailInUse;
+
+  /// No description provided for @errorWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a stronger password.'**
+  String get errorWeakPassword;
+
+  /// No description provided for @errorConfirmEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email from the message we sent, then log in.'**
+  String get errorConfirmEmail;
+
+  /// No description provided for @errorTooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a moment and try again.'**
+  String get errorTooManyRequests;
+
+  /// No description provided for @waitingForScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the code to be scanned…'**
+  String get waitingForScan;
+
+  /// No description provided for @resetEmailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If this email has an account, a reset link is on its way.'**
+  String get resetEmailSent;
 }
 
 class _AppLocalizationsDelegate

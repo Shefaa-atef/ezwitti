@@ -1,0 +1,6 @@
+{
+  "_note": "TODO(setup): copy this file to config/dart_defines.json (git-ignored) and fill in the two Supabase values from Supabase -> Project Settings -> API. Leave them empty to run on-device with demo data. On an Android emulator use http://10.0.2.2:3000 for API_BASE_URL; on a real phone use your laptop's Wi-Fi address.",
+  "SUPABASE_URL": "",
+  "SUPABASE_PUBLISHABLE_KEY": "",
+  "API_BASE_URL": "http://localhost:3000"
+}

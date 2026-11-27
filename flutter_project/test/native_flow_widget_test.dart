@@ -45,7 +45,8 @@ void main() {
     );
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), name);
-    await tester.enterText(fields.at(1), '0791234567');
+    await tester.enterText(fields.at(1), 'lina@example.com');
+    await tester.enterText(fields.at(2), '0791234567');
     await tester.scrollUntilVisible(fields.at(3), 120, scrollable: form.first);
     await tester.enterText(fields.at(3), 'password123');
     final terms = find.byType(Checkbox);

@@ -764,4 +764,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String allowanceOf(String left, String total) {
     return '$left of $total';
   }
+
+  @override
+  String get errorNotConfigured =>
+      'The service is not set up yet. Try again later.';
+
+  @override
+  String get errorInvalidCredentials => 'Email or password is incorrect.';
+
+  @override
+  String get errorEmailInUse =>
+      'An account with this email already exists. Log in instead.';
+
+  @override
+  String get errorWeakPassword => 'Choose a stronger password.';
+
+  @override
+  String get errorConfirmEmail =>
+      'Confirm your email from the message we sent, then log in.';
+
+  @override
+  String get errorTooManyRequests =>
+      'Too many attempts. Wait a moment and try again.';
+
+  @override
+  String get waitingForScan => 'Waiting for the code to be scanned…';
+
+  @override
+  String get resetEmailSent =>
+      'If this email has an account, a reset link is on its way.';
 }

@@ -1,0 +1,14 @@
+{
+  "name": "ezwitti-hackathon-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hackathon-only Gemini assistant mounted on the Ezwitti API. The real version does not install or load it.",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=../.env src/server.js"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@google/genai": "^3.6.1"
+  }
+}
