@@ -455,7 +455,7 @@ class MealReceiptPage extends ConsumerWidget {
           if (!guest)
             FactRow(
               label: s.totalLabel,
-              value: money(context, event.quantity * r.price),
+              value: money(context, event.quantity * r.price, r.currency),
               emphasis: true,
             ),
           if (guest)

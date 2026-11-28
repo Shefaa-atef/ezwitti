@@ -76,7 +76,7 @@ class RestaurantHome extends ConsumerWidget {
                     style: const TextStyle(color: AppColors.muted),
                   ),
                   Text(
-                    money(context, r.price),
+                    money(context, r.price, r.currency),
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ],

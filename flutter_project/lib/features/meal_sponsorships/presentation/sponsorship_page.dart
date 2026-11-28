@@ -40,10 +40,10 @@ class _SponsorshipPageState extends ConsumerState<SponsorshipPage> {
             onChanged: (value) => setState(() => quantity = value),
           ),
           const SizedBox(height: 36),
-          FactRow(label: s.mealPrice, value: money(context, r.price)),
+          FactRow(label: s.mealPrice, value: money(context, r.price, r.currency)),
           FactRow(
             label: s.totalLabel,
-            value: money(context, r.price * quantity),
+            value: money(context, r.price * quantity, r.currency),
             emphasis: true,
           ),
           const SizedBox(height: 16),
@@ -220,7 +220,7 @@ class ExternalPaymentPage extends ConsumerWidget {
           FactRow(label: s.quantityLabel, value: number(context, quantity)),
           FactRow(
             label: s.totalLabel,
-            value: money(context, quantity * r.price),
+            value: money(context, quantity * r.price, r.currency),
             emphasis: true,
           ),
           const SizedBox(height: 26),

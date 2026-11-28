@@ -103,7 +103,7 @@ class HistoryPage extends ConsumerWidget {
                   ),
                   if (sponsorship)
                     Text(
-                      money(context, r.price * event.quantity),
+                      money(context, r.price * event.quantity, r.currency),
                       style: const TextStyle(
                         color: AppColors.muted,
                         fontFeatures: [FontFeature.tabularFigures()],

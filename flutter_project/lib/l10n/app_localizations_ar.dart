@@ -248,6 +248,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currencyJod => 'د.أ';
 
   @override
+  String get currencyOmr => 'ر.ع';
+
+  @override
   String get kilometers => 'كم';
 
   @override

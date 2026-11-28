@@ -102,14 +102,23 @@ class _DiscoveryPageState extends ConsumerState<DiscoveryPage>
     final from = camera.center;
     final curve = CurvedAnimation(parent: _fly, curve: Curves.easeInOutCubic);
     final z = Tween(begin: camera.zoom, end: zoom);
+    // Long hops (another city or country) pull back mid-flight, like a
+    // plane climbing, instead of sliding across the world at street zoom.
+    // Zoom 11 shows about 20 km across a phone; each halving zooms out one.
+    final hopKm = const Distance().as(LengthUnit.Kilometer, from, target);
+    final cruise = hopKm < 20
+        ? double.infinity
+        : (11 - math.log(hopKm / 20) / math.ln2).clamp(3.0, 11.0);
     _flyTick = () {
       final t = curve.value;
+      final straight = z.evaluate(curve);
+      final climb = math.sin(math.pi * t);
       _map.move(
         LatLng(
           from.latitude + (target.latitude - from.latitude) * t,
           from.longitude + (target.longitude - from.longitude) * t,
         ),
-        z.evaluate(curve),
+        cruise < straight ? straight - (straight - cruise) * climb : straight,
         offset: offset * t,
       );
     };
@@ -670,7 +679,8 @@ class RestaurantMap extends StatelessWidget {
         initialCenter: const LatLng(31.958, 35.905),
         initialZoom: 13,
         initialCameraFit: initialFit,
-        minZoom: 11,
+        // Low enough to fit branches in different countries on one screen.
+        minZoom: 3,
         maxZoom: 18,
         backgroundColor: AppColors.mist,
         interactionOptions: const InteractionOptions(
@@ -812,7 +822,7 @@ class _PhotoPinState extends State<_PhotoPin>
                   ? _NameCard(
                       key: const ValueKey('card'),
                       name: r.name(language(context)),
-                      price: money(context, r.price),
+                      price: money(context, r.price, r.currency),
                       status: status,
                       statusColor: badgeColor,
                     )

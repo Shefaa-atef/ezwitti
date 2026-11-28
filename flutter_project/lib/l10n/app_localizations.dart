@@ -554,6 +554,12 @@ abstract class AppLocalizations {
   /// **'JOD'**
   String get currencyJod;
 
+  /// No description provided for @currencyOmr.
+  ///
+  /// In en, this message translates to:
+  /// **'OMR'**
+  String get currencyOmr;
+
   /// No description provided for @kilometers.
   ///
   /// In en, this message translates to:

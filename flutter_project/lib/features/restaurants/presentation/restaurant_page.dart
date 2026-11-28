@@ -114,7 +114,7 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${r.area(language(context))} · ${number(context, r.distanceKm)} ${s.kilometers}',
+                  placeLine(context, r),
                   style: const TextStyle(color: AppColors.muted),
                 ),
                 const SizedBox(height: 20),
@@ -130,7 +130,7 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> {
                       children: [
                         _Fact(
                           label: s.mealPrice,
-                          value: money(context, r.price),
+                          value: money(context, r.price, r.currency),
                         ),
                         const VerticalDivider(),
                         _Fact(

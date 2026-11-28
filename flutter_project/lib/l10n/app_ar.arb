@@ -75,6 +75,7 @@
   "remainingCount": "المتبقي: {count}",
   "mealPrice": "سعر الوجبة",
   "currencyJod": "د.أ",
+  "currencyOmr": "ر.ع",
   "kilometers": "كم",
   "uniformPrice": "جميع الوجبات بسعر موحّد لهذا المطعم.",
   "menuTitle": "الوجبات",

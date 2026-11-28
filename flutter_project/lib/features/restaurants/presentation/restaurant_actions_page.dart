@@ -42,7 +42,7 @@ class _RestaurantConfirmPageState extends ConsumerState<RestaurantConfirmPage> {
           const SizedBox(height: 24),
           FactRow(
             label: s.totalLabel,
-            value: money(context, r.price * quantity),
+            value: money(context, r.price * quantity, r.currency),
             emphasis: true,
           ),
           const SizedBox(height: 20),

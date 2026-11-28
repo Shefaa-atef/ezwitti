@@ -250,6 +250,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currencyJod => 'JOD';
 
   @override
+  String get currencyOmr => 'OMR';
+
+  @override
   String get kilometers => 'km';
 
   @override

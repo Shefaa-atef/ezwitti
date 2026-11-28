@@ -50,13 +50,14 @@ class ProfilePage extends ConsumerWidget {
           s.statInvited,
         ),
         (
-          money(
-            context,
-            sponsored.fold<double>(
-              0,
-              (a, e) => a + e.quantity * repository.find(e.restaurantId).price,
-            ),
-          ),
+          // Branches are paid in different currencies, so total each apart.
+          moneyTotals(context, [
+            for (final e in sponsored)
+              (
+                e.quantity * repository.find(e.restaurantId).price,
+                repository.find(e.restaurantId).currency,
+              ),
+          ]),
           s.totalLabel,
         ),
       ],

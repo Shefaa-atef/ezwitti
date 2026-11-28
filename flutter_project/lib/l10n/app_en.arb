@@ -75,6 +75,7 @@
   "remainingCount": "Remaining: {count}",
   "mealPrice": "Meal price",
   "currencyJod": "JOD",
+  "currencyOmr": "OMR",
   "kilometers": "km",
   "uniformPrice": "All meals have the same sponsorship price at this restaurant.",
   "menuTitle": "Meals",

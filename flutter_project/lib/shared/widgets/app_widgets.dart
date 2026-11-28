@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/brand_assets.dart';
 import '../../l10n/app_localizations.dart';
 import '../../features/auth/domain/models/app_role.dart';
+import '../../features/restaurants/data/demo_restaurant_repository.dart';
 import '../../features/restaurants/domain/models/restaurant.dart';
 import '../../features/meal_sponsorships/domain/models/meal_code.dart';
 
@@ -14,15 +15,49 @@ String language(BuildContext context) =>
     Localizations.localeOf(context).languageCode;
 String number(BuildContext context, num value) =>
     NumberFormat.decimalPattern(language(context)).format(value);
+String currencySymbol(BuildContext context, Currency currency) =>
+    switch (currency) {
+      Currency.jod => l10n(context).currencyJod,
+      Currency.omr => l10n(context).currencyOmr,
+    };
 // English places the symbol before the amount with no gap ("JOD2.00"); a
 // no-break space keeps it readable. Arabic already spaces the trailing symbol.
-String money(BuildContext context, num value) => NumberFormat.currency(
-  locale: language(context),
-  symbol: language(context) == 'ar'
-      ? l10n(context).currencyJod
-      : '${l10n(context).currencyJod}\u00A0',
-  decimalDigits: 2,
-).format(value);
+String money(BuildContext context, num value, Currency currency) =>
+    NumberFormat.currency(
+      locale: language(context),
+      symbol: language(context) == 'ar'
+          ? currencySymbol(context, currency)
+          : '${currencySymbol(context, currency)}\u00A0',
+      decimalDigits: currency.decimalDigits,
+    ).format(value);
+
+/// Sums amounts that may be in different currencies, one figure per
+/// currency ("JOD 3.00 + OMR 1.500"). Zero shows in Jordanian dinars.
+String moneyTotals(BuildContext context, Iterable<(num, Currency)> amounts) {
+  final totals = <Currency, num>{};
+  for (final (value, currency) in amounts) {
+    totals[currency] = (totals[currency] ?? 0) + value;
+  }
+  if (totals.isEmpty) return money(context, 0, Currency.jod);
+  return [
+    for (final c in Currency.values)
+      if (totals.containsKey(c)) money(context, totals[c]!, c),
+  ].join(' + ');
+}
+
+/// Branches further than this from the reference point show only their area.
+const _nearbyLimitKm = 100;
+
+/// "Area · 2.6 km" for nearby branches, just the area for far ones (another
+/// city or country), where a distance from central Amman means nothing.
+String placeLine(BuildContext context, Restaurant r) {
+  final km = DemoRestaurantRepository.distanceFromOrigin(r);
+  final area = r.area(language(context));
+  if (km >= _nearbyLimitKm) return area;
+  final rounded = (km * 10).round() / 10;
+  return '$area · ${number(context, rounded)} ${l10n(context).kilometers}';
+}
+
 String roleName(BuildContext context, AppRole role) => switch (role) {
   AppRole.sponsor => l10n(context).roleSponsor,
   AppRole.guest => l10n(context).roleGuest,
@@ -286,7 +321,7 @@ class RestaurantCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${r.area(language(context))} · ${number(context, r.distanceKm)} ${s.kilometers}',
+                      placeLine(context, r),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 6),
@@ -296,7 +331,7 @@ class RestaurantCard extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
-                          money(context, r.price),
+                          money(context, r.price, r.currency),
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,
                             fontFeatures: [FontFeature.tabularFigures()],
@@ -604,7 +639,7 @@ class RestaurantPhotoCard extends StatelessWidget {
                       PositionedDirectional(
                         top: 10,
                         start: 10,
-                        child: _Pill(text: money(context, r.price)),
+                        child: _Pill(text: money(context, r.price, r.currency)),
                       ),
                       if (r.original)
                         PositionedDirectional(
@@ -638,7 +673,7 @@ class RestaurantPhotoCard extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               Text(
-                '${r.area(language(context))} · ${number(context, r.distanceKm)} ${s.kilometers}',
+                placeLine(context, r),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall,

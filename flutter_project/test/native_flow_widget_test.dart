@@ -87,14 +87,14 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(HomeShell)),
     );
-    await tapText(tester, 'دار عزوتي');
+    await tapText(tester, 'عزوتي وسط البلد');
     expect(
       tester
           .widget<FilledButton>(find.widgetWithText(FilledButton, 'اختر وجبتك'))
           .onPressed,
       isNull,
     );
-    await tapText(tester, 'دجاج مشوي مع الأرز');
+    await tapText(tester, 'فلافل');
     await tapText(tester, 'إصدار رمز العزومة');
     expect(find.text('رمز عزومتك'), findsOneWidget);
     await tapText(tester, 'تأكيد الاستلام');
@@ -104,7 +104,7 @@ void main() {
     await tapText(tester, 'تم');
     await tapText(tester, 'حسابي');
     await tapText(tester, 'السجل');
-    expect(find.text('دجاج مشوي مع الأرز'), findsOneWidget);
+    expect(find.text('فلافل'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -124,7 +124,7 @@ void main() {
       final container = ProviderScope.containerOf(
         tester.element(find.byType(HomeShell)),
       );
-      await tapText(tester, 'Dar Ezwitti');
+      await tapText(tester, 'Ezwitti Downtown');
       await tapText(tester, 'Invite someone to a meal');
       await tester.tap(find.byTooltip('Increase'));
       await tester.pumpAndSettle();
@@ -162,7 +162,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('7'));
       await tester.pumpAndSettle();
-      expect(find.text('Mazaq Al Balad'), findsWidgets);
+      expect(find.text('Ezwitti Samail'), findsWidgets);
       expect(find.text('Invite someone to a meal'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
@@ -170,7 +170,7 @@ void main() {
       // The resting sheet shows photo cards; pulling it up reveals the list.
       expect(find.byType(RestaurantPhotoCard), findsWidgets);
       await tester.drag(
-        find.text('Participating restaurants · 4'),
+        find.text('Participating restaurants · 2'),
         const Offset(0, -500),
       );
       await tester.pumpAndSettle();
@@ -220,8 +220,8 @@ void main() {
     final container = ProviderScope.containerOf(
       tester.element(find.byType(HomeShell)),
     );
-    await tapText(tester, 'Dar Ezwitti');
-    await tapText(tester, 'Chicken and rice');
+    await tapText(tester, 'Ezwitti Downtown');
+    await tapText(tester, 'Falafel');
     await tapText(tester, 'Get meal code');
     final shortCode = container.read(mealFlowProvider).guestCode!.shortCode;
     // The ticket prints the typeable code under the QR.
