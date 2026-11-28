@@ -1,19 +1,20 @@
-// AI-assisted change: Sign-up and log-in screen shown after choosing an account type; it saves contact details to the local profile and then enters the app.
+// AI-assisted change: Email sign-up and log-in shown after choosing an account type. Live mode uses Supabase Auth and the API; on-device mode saves the details locally. Phone is optional.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
 
+import '../../../app/backend/app_backend.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
-import '../../meal_sponsorships/providers/meal_flow_providers.dart';
 import '../../profile/presentation/help_pages.dart';
 import '../../profile/providers/profile_providers.dart';
 import '../domain/models/app_role.dart';
 
-/// Accounts are not connected to a server yet. The form validates what a
-/// real sign-up needs and stores name, phone and email in the on-device
-/// profile. The password is checked for length only and is never stored;
-/// Supabase Auth will own credentials when the backend is connected.
+final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+/// In live mode Supabase Auth owns the password. On-device the password is
+/// only checked by the form and never stored.
 class AuthPage extends ConsumerStatefulWidget {
   const AuthPage({super.key, required this.role});
   final AppRole role;
@@ -28,11 +29,12 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   late final _phone = TextEditingController(text: _profile.phone);
   late final _email = TextEditingController(text: _profile.email);
   final _password = TextEditingController();
-  // Someone who already has a profile on this device logs in.
-  late var _signUp = _profile.phone.isEmpty;
+  // Someone who already has an account on this device logs in.
+  late var _signUp = _profile.email.isEmpty;
   var _obscure = true;
   var _agreed = false;
   var _showTermsError = false;
+  var _busy = false;
 
   @override
   void dispose() {
@@ -44,30 +46,55 @@ class _AuthPageState extends ConsumerState<AuthPage> {
   }
 
   Future<void> _submit() async {
+    if (_busy) return;
     final valid = _form.currentState!.validate();
     setState(() => _showTermsError = _signUp && !_agreed);
     if (!valid || (_signUp && !_agreed)) {
       HapticFeedback.heavyImpact();
       return;
     }
-    final profile = ref.read(profileProvider.notifier);
-    if (_signUp) {
-      await profile.saveDetails(
-        name: _name.text,
-        phone: _phone.text,
-        email: _email.text,
-      );
-    } else if (_profile.phone.isEmpty) {
-      await profile.saveDetails(
-        name: _profile.name,
-        phone: _phone.text,
-        email: _profile.email,
-      );
+    setState(() => _busy = true);
+    final backend = ref.read(appBackendProvider);
+    try {
+      if (_signUp) {
+        await backend.signUp(
+          role: widget.role,
+          name: _name.text,
+          email: _email.text,
+          phone: _phone.text,
+          password: _password.text,
+        );
+      } else {
+        await backend.signIn(
+          role: widget.role,
+          email: _email.text,
+          password: _password.text,
+        );
+      }
+      if (!mounted) return;
+      HapticFeedback.mediumImpact();
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } catch (error) {
+      if (mounted) showAppError(context, error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    if (!mounted) return;
-    HapticFeedback.mediumImpact();
-    ref.read(mealFlowProvider.notifier).chooseRole(widget.role);
-    Navigator.of(context).popUntil((route) => route.isFirst);
+  }
+
+  Future<void> _forgotPassword() async {
+    final email = _email.text.trim();
+    if (!_emailPattern.hasMatch(email)) {
+      _form.currentState!.validate();
+      return;
+    }
+    final s = l10n(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await Supabase.instance.client.auth.resetPasswordForEmail(email);
+      messenger.showSnackBar(SnackBar(content: Text(s.resetEmailSent)));
+    } catch (error) {
+      if (mounted) showAppError(context, error);
+    }
   }
 
   void _openLegal(String title, String body) => Navigator.push(
@@ -82,15 +109,28 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     final s = l10n(context);
     final role = roleName(context, widget.role);
     final duration = AppMotion.of(context, AppMotion.base);
+    final live = ref.watch(appBackendProvider).live;
 
-    String? phoneRule(String? value) {
-      final digits = (value ?? '').replaceAll(RegExp(r'\D'), '');
-      if (digits.isEmpty) return s.validation_invalidPhone;
-      return digits.length < 7 || digits.length > 15
-          ? s.validation_invalidPhone
-          : null;
-    }
+    Widget reveal(bool visible, Widget child) => MotionSize(
+      duration: duration,
+      child: visible ? child : const SizedBox(width: double.infinity),
+    );
 
+    final email = TextFormField(
+      controller: _email,
+      keyboardType: TextInputType.emailAddress,
+      textInputAction: TextInputAction.next,
+      textDirection: TextDirection.ltr,
+      autocorrect: false,
+      autofillHints: const [AutofillHints.email],
+      decoration: InputDecoration(
+        labelText: s.emailAddress,
+        prefixIcon: const Icon(Icons.mail_outline),
+      ),
+      validator: (value) => _emailPattern.hasMatch((value ?? '').trim())
+          ? null
+          : s.validation_invalidEmail,
+    );
     final phone = TextFormField(
       controller: _phone,
       keyboardType: TextInputType.phone,
@@ -100,9 +140,16 @@ class _AuthPageState extends ConsumerState<AuthPage> {
       inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]'))],
       decoration: InputDecoration(
         labelText: s.phoneNumber,
+        helperText: s.optionalLabel,
         prefixIcon: const Icon(Icons.phone_outlined),
       ),
-      validator: phoneRule,
+      validator: (value) {
+        final digits = (value ?? '').replaceAll(RegExp(r'\D'), '');
+        if (digits.isEmpty) return null;
+        return digits.length < 7 || digits.length > 15
+            ? s.validation_invalidPhone
+            : null;
+      },
     );
     final password = TextFormField(
       controller: _password,
@@ -162,126 +209,109 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                 ),
               ),
               const SizedBox(height: 26),
-              MotionSize(
-                duration: duration,
-                child: _signUp
-                    ? Column(
-                        children: [
-                          TextFormField(
-                            controller: _name,
-                            textInputAction: TextInputAction.next,
-                            textCapitalization: TextCapitalization.words,
-                            autofillHints: const [AutofillHints.name],
-                            decoration: InputDecoration(
-                              labelText: s.fullName,
-                              prefixIcon: const Icon(Icons.person_outline),
-                            ),
-                            validator: (value) => (value ?? '').trim().isEmpty
-                                ? s.nameRequired
-                                : null,
-                          ),
-                          const SizedBox(height: 14),
-                        ],
-                      )
-                    : const SizedBox(width: double.infinity),
+              reveal(
+                _signUp,
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: TextFormField(
+                    controller: _name,
+                    textInputAction: TextInputAction.next,
+                    textCapitalization: TextCapitalization.words,
+                    autofillHints: const [AutofillHints.name],
+                    decoration: InputDecoration(
+                      labelText: s.fullName,
+                      prefixIcon: const Icon(Icons.person_outline),
+                    ),
+                    validator: (value) =>
+                        _signUp && (value ?? '').trim().isEmpty
+                        ? s.nameRequired
+                        : null,
+                  ),
+                ),
               ),
-              phone,
-              MotionSize(
-                duration: duration,
-                child: _signUp
-                    ? Padding(
-                        padding: const EdgeInsets.only(top: 14),
-                        child: TextFormField(
-                          controller: _email,
-                          keyboardType: TextInputType.emailAddress,
-                          textInputAction: TextInputAction.next,
-                          textDirection: TextDirection.ltr,
-                          autofillHints: const [AutofillHints.email],
-                          decoration: InputDecoration(
-                            labelText: s.emailAddress,
-                            helperText: s.optionalLabel,
-                            prefixIcon: const Icon(Icons.mail_outline),
-                          ),
-                          validator: (value) {
-                            final text = (value ?? '').trim();
-                            if (text.isEmpty) return null;
-                            return RegExp(
-                                  r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                                ).hasMatch(text)
-                                ? null
-                                : s.validation_invalidEmail;
-                          },
-                        ),
-                      )
-                    : const SizedBox(width: double.infinity),
+              email,
+              reveal(
+                _signUp,
+                Padding(padding: const EdgeInsets.only(top: 14), child: phone),
               ),
               const SizedBox(height: 14),
               password,
-              MotionSize(
-                duration: duration,
-                child: _signUp
-                    ? Padding(
-                        padding: const EdgeInsets.only(top: 10),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+              reveal(
+                !_signUp && live,
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton(
+                    onPressed: _forgotPassword,
+                    child: Text(s.auth_forgotPassword),
+                  ),
+                ),
+              ),
+              reveal(
+                _signUp,
+                Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Checkbox(
+                            value: _agreed,
+                            onChanged: (value) => setState(() {
+                              _agreed = value ?? false;
+                              if (_agreed) _showTermsError = false;
+                            }),
+                          ),
+                          Expanded(
+                            child: Wrap(
+                              crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                Checkbox(
-                                  value: _agreed,
-                                  onChanged: (value) => setState(() {
-                                    _agreed = value ?? false;
-                                    if (_agreed) _showTermsError = false;
-                                  }),
+                                Text('${s.agreePrefix} '),
+                                _Link(
+                                  text: s.termsOfUse,
+                                  onTap: () =>
+                                      _openLegal(s.termsOfUse, s.termsBody),
                                 ),
-                                Expanded(
-                                  child: Wrap(
-                                    crossAxisAlignment:
-                                        WrapCrossAlignment.center,
-                                    children: [
-                                      Text('${s.agreePrefix} '),
-                                      _Link(
-                                        text: s.termsOfUse,
-                                        onTap: () => _openLegal(
-                                          s.termsOfUse,
-                                          s.termsBody,
-                                        ),
-                                      ),
-                                      Text(' ${s.andLabel} '),
-                                      _Link(
-                                        text: s.privacyPolicy,
-                                        onTap: () => _openLegal(
-                                          s.privacyPolicy,
-                                          s.privacyBody,
-                                        ),
-                                      ),
-                                    ],
+                                Text(' ${s.andLabel} '),
+                                _Link(
+                                  text: s.privacyPolicy,
+                                  onTap: () => _openLegal(
+                                    s.privacyPolicy,
+                                    s.privacyBody,
                                   ),
                                 ),
                               ],
                             ),
-                            if (_showTermsError)
-                              Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                  start: 14,
-                                ),
-                                child: Text(
-                                  s.termsRequired,
-                                  style: const TextStyle(
-                                    color: AppColors.danger,
-                                    fontSize: 12.5,
-                                  ),
-                                ),
-                              ),
-                          ],
+                          ),
+                        ],
+                      ),
+                      if (_showTermsError)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 14),
+                          child: Text(
+                            s.termsRequired,
+                            style: const TextStyle(
+                              color: AppColors.danger,
+                              fontSize: 12.5,
+                            ),
+                          ),
                         ),
-                      )
-                    : const SizedBox(width: double.infinity),
+                    ],
+                  ),
+                ),
               ),
               const SizedBox(height: 24),
               FilledButton(
-                onPressed: _submit,
-                child: Text(_signUp ? s.auth_signUp : s.auth_signIn),
+                onPressed: _busy ? null : _submit,
+                child: _busy
+                    ? const SizedBox.square(
+                        dimension: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.4,
+                          color: AppColors.paper,
+                        ),
+                      )
+                    : Text(_signUp ? s.auth_signUp : s.auth_signIn),
               ),
               const SizedBox(height: 10),
               Wrap(

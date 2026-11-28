@@ -294,5 +294,13 @@
         "type": "String"
       }
     }
-  }
+  },
+  "errorNotConfigured": "The service is not set up yet. Try again later.",
+  "errorInvalidCredentials": "Email or password is incorrect.",
+  "errorEmailInUse": "An account with this email already exists. Log in instead.",
+  "errorWeakPassword": "Choose a stronger password.",
+  "errorConfirmEmail": "Confirm your email from the message we sent, then log in.",
+  "errorTooManyRequests": "Too many attempts. Wait a moment and try again.",
+  "waitingForScan": "Waiting for the code to be scanned…",
+  "resetEmailSent": "If this email has an account, a reset link is on its way."
 }

@@ -1,26 +1,25 @@
 // AI-assisted change: Supplies the real Ezwitti branches (Downtown Amman and Samail, Oman) with their published menus, each priced in its own currency, while the real API remains unconnected.
-//
 // Sources (checked November 2026):
-// - Downtown Amman: ezwitti.org/about (branch, founded 2015, about 250 guests
-//   a day), HappyCow and thisisamman.com (King Hussein Street, traditional
-//   breakfast dishes).
-// - Samail: ezwitti.org/contact and ezwitti.org/menu (Al Madrah Street,
-//   Samail, Ad Dakhiliyah; hours; menu items).
-//
+// - Downtown Amman: ezwitti.org/about (branch, founded 2015, about 250 guests a day), HappyCow and thisisamman.com (King Hussein Street, traditional breakfast dishes).
+// - Samail: ezwitti.org/contact and ezwitti.org/menu (Al Madrah Street, Samail, Ad Dakhiliyah; hours; menu items).
 // Approximate or not yet live:
 // - Coordinates are approximate street positions; no source gives exact ones.
 // - Sponsored-meal prices were set by the product owner.
 // - initialInventory is sample stock until a backend provides live counts.
 // - Photographs are the app's illustrative food images, not branch photos.
-import '../domain/models/restaurant.dart';
 
-class DemoRestaurantRepository {
+import '../domain/models/restaurant.dart';
+import 'restaurant_repository.dart';
+
+class DemoRestaurantRepository extends RestaurantRepository {
   DemoRestaurantRepository({
     this.initialInventory = const {1: 18, 2: 7},
     this.initialAllowance = 2,
     this.restaurants = branches,
   });
+  @override
   final Map<int, int> initialInventory;
+  @override
   final int initialAllowance;
   final List<Restaurant> restaurants;
 
@@ -62,11 +61,11 @@ class DemoRestaurantRepository {
     nameEn: 'Falafel',
     descriptionAr: 'فلافل مع الخبز والخضار',
     descriptionEn: 'Falafel with bread and vegetables',
-    image: 'assets/images/food-falafel.png',
+    image: 'assets/images/falafel.png',
   );
   static const mufarakeh = Meal(
     id: 'mufarakeh',
-    nameAr: 'مفركة بطاطا',
+    nameAr: 'مفكرة بطاطا',
     nameEn: 'Potato mufarakeh',
     descriptionAr: 'بطاطا مكعبات مطبوخة مع البيض',
     descriptionEn: 'Diced potatoes cooked with eggs',
@@ -124,7 +123,7 @@ class DemoRestaurantRepository {
       areaEn: 'King Hussein Street, Downtown Amman',
       price: 1,
       currency: Currency.jod,
-      image: 'assets/images/restaurant-ezwitti-wasat-albalad.png',
+      image: 'assets/images/storefront.png',
       latitude: 31.9532,
       longitude: 35.9318,
       meals: [qalayetBandora, foul, hummus, falafel, mufarakeh],
@@ -138,7 +137,7 @@ class DemoRestaurantRepository {
       areaEn: 'Al Madrah Street, Samail, Oman',
       price: 1.5,
       currency: Currency.omr,
-      image: 'assets/images/restaurant-ezwitti-oman.png',
+      image: 'assets/images/food-chicken-sandwich.png',
       latitude: 23.3030,
       longitude: 57.9780,
       meals: [

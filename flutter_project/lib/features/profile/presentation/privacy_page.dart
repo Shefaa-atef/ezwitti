@@ -1,8 +1,9 @@
-// AI-assisted change: Privacy and data: role-specific privacy choices, clearing activity history, the privacy policy, and account deletion guarded by a typed confirmation.
+// AI-assisted change: Privacy and data: role-specific privacy choices, clearing on-device history, the privacy policy, and account deletion (through the backend) guarded by a typed confirmation.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/backend/app_backend.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
 import '../../auth/domain/models/app_role.dart';
@@ -49,24 +50,26 @@ class PrivacyPage extends ConsumerWidget {
           ],
           SettingsGroup(
             children: [
-              SettingsRow(
-                icon: Icons.history,
-                title: s.clearHistory,
-                subtitle: s.clearHistoryHint,
-                onTap: () async {
-                  final confirmed = await confirmAction(
-                    context,
-                    title: s.clearHistory,
-                    body: s.clearHistoryHint,
-                    confirm: s.clearHistory,
-                  );
-                  if (!confirmed || !context.mounted) return;
-                  ref.read(mealFlowProvider.notifier).clearHistory();
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text(s.historyCleared)));
-                },
-              ),
+              if (ref.watch(appBackendProvider).canClearHistory)
+                SettingsRow(
+                  icon: Icons.history,
+                  title: s.clearHistory,
+                  subtitle: s.clearHistoryHint,
+                  onTap: () async {
+                    final confirmed = await confirmAction(
+                      context,
+                      title: s.clearHistory,
+                      body: s.clearHistoryHint,
+                      confirm: s.clearHistory,
+                    );
+                    if (!confirmed || !context.mounted) return;
+                    await ref.read(appBackendProvider).clearHistory();
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(s.historyCleared)));
+                  },
+                ),
               SettingsRow(
                 icon: Icons.privacy_tip_outlined,
                 title: s.privacyPolicy,
@@ -118,8 +121,12 @@ Future<void> showDeleteAccountSheet(BuildContext context, WidgetRef ref) async {
   if (deleted != true || !context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
   final message = l10n(context).accountDeleted;
-  await ref.read(profileProvider.notifier).delete();
-  ref.read(mealFlowProvider.notifier).signOut();
+  try {
+    await ref.read(appBackendProvider).deleteAccount();
+  } catch (error) {
+    if (context.mounted) showAppError(context, error);
+    return;
+  }
   HapticFeedback.heavyImpact();
   if (context.mounted) {
     Navigator.of(context).popUntil((route) => route.isFirst);

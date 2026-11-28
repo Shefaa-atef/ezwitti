@@ -1,8 +1,10 @@
-// AI-assisted change: Ink tab bar, lazily built tabs with paused tickers, a full-screen map tab, the account avatar in the app bar, and a fade from onboarding into the chosen role.
+// AI-assisted change: Ink tab bar, lazily built tabs with paused tickers, a full-screen map tab, the account avatar and optional hackathon assistant in the app bar, session restore in live mode, and a fade from onboarding into the chosen role.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/theme/app_theme.dart';
+import 'assistant_slot.dart';
+import 'backend/app_backend.dart';
 import '../shared/widgets/app_widgets.dart';
 import '../features/auth/domain/models/app_role.dart';
 import '../features/auth/presentation/welcome_page.dart';
@@ -16,11 +18,26 @@ import '../features/meal_redemptions/presentation/meal_code_page.dart';
 import '../features/restaurants/presentation/restaurant_actions_page.dart';
 import '../features/meal_sponsorships/providers/meal_flow_providers.dart';
 
+/// Live mode: restores a saved Supabase session once at start-up, so a
+/// returning user skips onboarding. On-device mode has nothing to restore.
+final sessionRestoreProvider = FutureProvider<bool>((ref) async {
+  try {
+    return await ref.read(appBackendProvider).restore();
+  } catch (_) {
+    // Offline or not configured: start at onboarding; sign-in reports errors.
+    return false;
+  }
+});
+
 class HomeShell extends ConsumerWidget {
   const HomeShell({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(mealFlowProvider.select((state) => state.role));
+    final restoring =
+        ref.watch(appBackendProvider).live &&
+        ref.watch(sessionRestoreProvider).isLoading;
+    if (restoring) return const _Splash();
     return AnimatedSwitcher(
       duration: AppMotion.of(context, const Duration(milliseconds: 460)),
       switchInCurve: Curves.easeOutCubic,
@@ -37,6 +54,29 @@ class HomeShell extends ConsumerWidget {
           : _RoleShell(key: ValueKey(role), role: role),
     );
   }
+}
+
+class _Splash extends StatelessWidget {
+  const _Splash();
+  @override
+  Widget build(BuildContext context) => const Scaffold(
+    body: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          BrandLogo(width: 150),
+          SizedBox(height: 28),
+          SizedBox.square(
+            dimension: 22,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.4,
+              color: AppColors.olive,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _RoleShell extends ConsumerStatefulWidget {
@@ -63,6 +103,7 @@ class _RoleShellState extends ConsumerState<_RoleShell> {
   Widget build(BuildContext context) {
     final s = l10n(context);
     final role = widget.role;
+    final assistant = ref.watch(assistantEntryProvider);
     final state = ref.watch(mealFlowProvider);
     Widget page(int index) => switch (index) {
       0 => switch (role) {
@@ -134,6 +175,22 @@ class _RoleShellState extends ConsumerState<_RoleShell> {
                     : Text(titles[tab], key: ValueKey(tab)),
               ),
               actions: [
+                if (assistant != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 6),
+                    child: IconButton(
+                      tooltip: assistant.label(context),
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: assistant.builder),
+                      ),
+                      icon: const Badge(
+                        smallSize: 8,
+                        backgroundColor: AppColors.olive,
+                        child: Icon(Icons.forum_outlined),
+                      ),
+                    ),
+                  ),
                 if (tab != 3)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: 16),

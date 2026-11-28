@@ -9,6 +9,7 @@ import '../../features/auth/domain/models/app_role.dart';
 import '../../features/restaurants/data/demo_restaurant_repository.dart';
 import '../../features/restaurants/domain/models/restaurant.dart';
 import '../../features/meal_sponsorships/domain/models/meal_code.dart';
+import '../../repository/remote/network/api_client.dart' show ApiException;
 
 AppLocalizations l10n(BuildContext context) => AppLocalizations.of(context)!;
 String language(BuildContext context) =>
@@ -479,6 +480,31 @@ void showFlowError(BuildContext context, FlowFailure failure) {
     FlowError.paymentUnconfirmed => s.errorPaymentUnconfirmed,
     FlowError.invalidQuantity => s.errorQuantity,
     FlowError.closed => s.closedNow,
+  };
+  HapticFeedback.heavyImpact();
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+}
+
+/// Shows any failure from the backend: meal rules, sign-in problems, network
+/// and setup errors. Unknown failures get a general message.
+void showAppError(BuildContext context, Object error) {
+  if (error is FlowFailure) {
+    showFlowError(context, error);
+    return;
+  }
+  final s = l10n(context);
+  final code = error is ApiException ? error.code : '';
+  final message = switch (code) {
+    'offline' => s.error_checkInternetTryAgain,
+    'notConfigured' => s.errorNotConfigured,
+    'unauthorized' => s.error_sessionExpired,
+    'invalidCredentials' => s.errorInvalidCredentials,
+    'emailInUse' => s.errorEmailInUse,
+    'weakPassword' => s.errorWeakPassword,
+    'confirmEmail' => s.errorConfirmEmail,
+    'tooManyRequests' => s.errorTooManyRequests,
+    'validation' => s.error_checkInputTryAgain,
+    _ => s.common_somethingWentWrong,
   };
   HapticFeedback.heavyImpact();
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));

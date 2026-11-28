@@ -1,4 +1,4 @@
-// AI-assisted change: Presents each code as a black ticket stub with a QR and its typeable short code, a perforation, a draining validity bar, and a drawn check-mark receipt with a coloured sparkle burst when a sponsorship is recorded. Guests show meal codes; restaurants show sponsorship confirmations.
+// AI-assisted change: Each code is a black ticket stub with a QR and its typeable short code, a perforation and a draining validity bar. Live mode waits for the other side to scan and then opens the receipt; on-device mode keeps a demo button. The receipt draws a check-mark and bursts into sparkles for sponsorships.
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:qr_flutter/qr_flutter.dart';
+import '../../../app/backend/app_backend.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
 import '../../meal_sponsorships/domain/models/meal_code.dart';
@@ -26,19 +27,45 @@ class MealCodePage extends ConsumerStatefulWidget {
 class _MealCodePageState extends ConsumerState<MealCodePage> {
   late MealCode code;
   Timer? ticker;
+  Timer? poller;
+  var _checking = false;
+  var _busy = false;
+  var _done = false;
+
   @override
   void initState() {
     super.initState();
     code = widget.code;
-    _startTicker();
+    _startTimers();
   }
 
-  void _startTicker() {
+  void _startTimers() {
     ticker?.cancel();
     // Expiry is validated by the view model clock, not by this visual countdown.
     ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
+    poller?.cancel();
+    // Live mode: the other side scans on their own phone, so check the code
+    // until it is used, then open the receipt here too.
+    if (ref.read(appBackendProvider).live) {
+      poller = Timer.periodic(const Duration(seconds: 4), (_) => _checkUsed());
+    }
+  }
+
+  Future<void> _checkUsed() async {
+    if (_checking || _done) return;
+    final vm = ref.read(mealFlowProvider.notifier);
+    if (vm.secondsLeft(code) == 0) return;
+    _checking = true;
+    try {
+      final event = await ref.read(appBackendProvider).checkUsed(code);
+      if (event != null && mounted && !_done) _showReceipt(event);
+    } catch (_) {
+      // A missed check is retried on the next tick.
+    } finally {
+      _checking = false;
+    }
   }
 
   @override
@@ -46,43 +73,53 @@ class _MealCodePageState extends ConsumerState<MealCodePage> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.code.id != widget.code.id) {
       code = widget.code;
-      _startTicker();
+      _startTimers();
     }
   }
 
   @override
   void dispose() {
     ticker?.cancel();
+    poller?.cancel();
     super.dispose();
   }
 
-  void _primaryAction(bool guest, bool expired) {
-    final vm = ref.read(mealFlowProvider.notifier);
-    final r = vm.restaurant(code.restaurantId);
+  Future<void> _primaryAction(bool guest, bool expired) async {
+    if (_busy) return;
+    final backend = ref.read(appBackendProvider);
+    setState(() => _busy = true);
     try {
       if (expired) {
         final renewed = guest
-            ? vm.issueGuestCode(r.id, code.mealId!)
-            : vm.activateSponsorship(
-                r.id,
+            ? await backend.issueGuestCode(code.restaurantId, code.mealId!)
+            : await backend.confirmSponsorship(
+                code.restaurantId,
                 code.quantity,
-                paymentReceived: true,
               );
+        if (!mounted) return;
         HapticFeedback.mediumImpact();
         setState(() => code = renewed);
+        _startTimers();
         return;
       }
-      _showReceipt(
-        guest
-            ? vm.redeemGuest(code.id, r.id)
-            : vm.completeSponsorship(code.id, r.id),
-      );
-    } on FlowFailure catch (error) {
-      showFlowError(context, error);
+      // On-device demo only: stands in for the other person's scan.
+      final event = guest
+          ? await backend.redeemGuestCode(code.shortCode, code.restaurantId)
+          : await backend.completeSponsorship(
+              code.shortCode,
+              code.restaurantId,
+            );
+      if (mounted) _showReceipt(event);
+    } catch (error) {
+      if (mounted) showAppError(context, error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   void _showReceipt(MealEvent event) {
+    _done = true;
+    poller?.cancel();
     final route = MaterialPageRoute<void>(
       builder: (_) => MealReceiptPage(event: event),
     );
@@ -96,12 +133,14 @@ class _MealCodePageState extends ConsumerState<MealCodePage> {
   @override
   Widget build(BuildContext context) {
     final vm = ref.read(mealFlowProvider.notifier);
+    final live = ref.watch(appBackendProvider).live;
     final s = l10n(context);
     final r = vm.restaurant(code.restaurantId);
     final guest = code.purpose == CodePurpose.redemption;
     final remaining = vm.secondsLeft(code);
     final expired = remaining == 0;
     final title = guest ? s.codeTitle : s.activateSponsorCode;
+    final meal = r.meals.where((m) => m.id == code.mealId).firstOrNull;
     final content = ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
       children: [
@@ -109,9 +148,7 @@ class _MealCodePageState extends ConsumerState<MealCodePage> {
         _Ticket(
           restaurant: r.name(language(context)),
           detail: guest
-              ? r.meals
-                    .firstWhere((m) => m.id == code.mealId)
-                    .name(language(context))
+              ? meal?.name(language(context)) ?? ''
               : '${s.quantityLabel}: ${number(context, code.quantity)}',
           shortCode: code.shortCode,
           codeLabel: s.codeLabel,
@@ -128,16 +165,35 @@ class _MealCodePageState extends ConsumerState<MealCodePage> {
           style: const TextStyle(color: AppColors.muted),
         ),
         const SizedBox(height: 20),
-        FilledButton(
-          onPressed: () => _primaryAction(guest, expired),
-          child: Text(
-            expired
-                ? s.renewCode
-                : guest
-                ? s.simulateRedemption
-                : s.simulateSponsorScan,
+        if (live && !expired)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const SizedBox.square(
+                dimension: 16,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.olive,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                s.waitingForScan,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ],
+          )
+        else
+          FilledButton(
+            onPressed: _busy ? null : () => _primaryAction(guest, expired),
+            child: Text(
+              expired
+                  ? s.renewCode
+                  : guest
+                  ? s.simulateRedemption
+                  : s.simulateSponsorScan,
+            ),
           ),
-        ),
       ],
     );
     return widget.embedded

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../app/backend/app_backend.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
 import '../providers/meal_flow_providers.dart';
@@ -298,10 +299,32 @@ class SponsorScanPage extends ConsumerWidget {
     );
   }
 
+  /// On-device demo only: stands in for the camera by reading the
+  /// restaurant's active confirmation, or creating the one its QR would carry.
+  void _demoScan(BuildContext context, WidgetRef ref) {
+    final vm = ref.read(mealFlowProvider.notifier);
+    try {
+      final shown = ref.read(mealFlowProvider).sponsorCode;
+      final code =
+          shown != null &&
+              shown.restaurantId == restaurantId &&
+              vm.secondsLeft(shown) > 0
+          ? shown
+          : vm.activateSponsorship(
+              restaurantId,
+              quantity,
+              paymentReceived: true,
+            );
+      _record(context, vm.completeSponsorship(code.id, restaurantId));
+    } on FlowFailure catch (error) {
+      showFlowError(context, error);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = l10n(context);
-    final vm = ref.read(mealFlowProvider.notifier);
+    final backend = ref.watch(appBackendProvider);
     return Scaffold(
       appBar: AppBar(title: Text(s.scanSponsorCode)),
       body: ListView(
@@ -315,57 +338,44 @@ class SponsorScanPage extends ConsumerWidget {
             textAlign: TextAlign.center,
             style: const TextStyle(color: AppColors.muted),
           ),
-          const SizedBox(height: 18),
-          FilledButton.icon(
-            icon: const Icon(Icons.qr_code_scanner),
-            onPressed: () {
-              try {
-                // Stand-in for the camera: read the restaurant's active
-                // confirmation, or create the one its QR would carry.
-                final shown = ref.read(mealFlowProvider).sponsorCode;
-                final code =
-                    shown != null &&
-                        shown.restaurantId == restaurantId &&
-                        vm.secondsLeft(shown) > 0
-                    ? shown
-                    : vm.activateSponsorship(
-                        restaurantId,
-                        quantity,
-                        paymentReceived: true,
-                      );
-                _record(context, vm.completeSponsorship(code.id, restaurantId));
-              } on FlowFailure catch (error) {
-                showFlowError(context, error);
-              }
-            },
-            label: Text(s.scanSponsorCode),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 22),
-            child: Row(
-              children: [
-                const Expanded(child: Divider()),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(
-                    s.orLabel,
-                    style: const TextStyle(color: AppColors.muted),
-                  ),
-                ),
-                const Expanded(child: Divider()),
-              ],
+          // TODO(camera): live mode reads the code by typing until camera
+          // scanning is added; the demo button only exists on-device.
+          if (!backend.live) ...[
+            const SizedBox(height: 18),
+            FilledButton.icon(
+              icon: const Icon(Icons.qr_code_scanner),
+              onPressed: () => _demoScan(context, ref),
+              label: Text(s.scanSponsorCode),
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 22),
+              child: Row(
+                children: [
+                  const Expanded(child: Divider()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                      s.orLabel,
+                      style: const TextStyle(color: AppColors.muted),
+                    ),
+                  ),
+                  const Expanded(child: Divider()),
+                ],
+              ),
+            ),
+          ] else
+            const SizedBox(height: 26),
           ManualCodeEntry(
-            onSubmit: (entered) {
+            onSubmit: (entered) async {
               try {
-                _record(
-                  context,
-                  vm.completeSponsorshipByShortCode(entered, restaurantId),
+                final event = await backend.completeSponsorship(
+                  entered,
+                  restaurantId,
                 );
+                if (context.mounted) _record(context, event);
                 return true;
-              } on FlowFailure catch (error) {
-                showFlowError(context, error);
+              } catch (error) {
+                if (context.mounted) showAppError(context, error);
                 return false;
               }
             },

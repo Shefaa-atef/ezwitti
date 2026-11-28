@@ -29,47 +29,45 @@ void main() {
       isA<FlowFailure>().having((e) => e.error, 'error', error);
 
   test(
-    'payment must be confirmed and credited only after the sponsor scan',
-    () {
-      expect(
-        () => vm.activateSponsorship(1, 5, paymentReceived: false),
-        throwsA(failure(FlowError.paymentUnconfirmed)),
-      );
-      expect(container.read(mealFlowProvider).inventory[1], 18);
-      final code = vm.activateSponsorship(1, 5, paymentReceived: true);
-      expect(container.read(mealFlowProvider).inventory[1], 18);
-      final event = vm.completeSponsorship(code.id, 1);
-      expect(event.quantity, 5);
-      expect(container.read(mealFlowProvider).inventory[1], 23);
-      expect(
-        () => vm.completeSponsorship(code.id, 1),
-        throwsA(failure(FlowError.used)),
-      );
-      expect(container.read(mealFlowProvider).inventory[1], 23);
-      expect(container.read(mealFlowProvider).history, hasLength(1));
-    },
-  );
+      'payment must be confirmed and credited only after the sponsor scan',
+      () {
+    expect(
+      () => vm.activateSponsorship(1, 5, paymentReceived: false),
+      throwsA(failure(FlowError.paymentUnconfirmed)),
+    );
+    expect(container.read(mealFlowProvider).inventory[1], 18);
+    final code = vm.activateSponsorship(1, 5, paymentReceived: true);
+    expect(container.read(mealFlowProvider).inventory[1], 18);
+    final event = vm.completeSponsorship(code.id, 1);
+    expect(event.quantity, 5);
+    expect(container.read(mealFlowProvider).inventory[1], 23);
+    expect(
+      () => vm.completeSponsorship(code.id, 1),
+      throwsA(failure(FlowError.used)),
+    );
+    expect(container.read(mealFlowProvider).inventory[1], 23);
+    expect(container.read(mealFlowProvider).history, hasLength(1));
+  });
 
   test(
-    'one successful guest redemption consumes one meal and one allowance',
-    () {
-      final before = container.read(mealFlowProvider);
-      final code = vm.issueGuestCode(1, 'falafel');
-      expect(code.payload, startsWith('ezwitti-demo:redemption:'));
-      expect(container.read(mealFlowProvider).inventory[1], 18);
-      vm.redeemGuest(code.id, 1);
-      final after = container.read(mealFlowProvider);
-      expect(after.inventory[1], 17);
-      expect(after.allowance, 1);
-      expect(after.guestCode, isNull);
-      expect(before.inventory[1], 18);
-      expect(
-        () => vm.redeemGuest(code.id, 1),
-        throwsA(failure(FlowError.used)),
-      );
-      expect(container.read(mealFlowProvider).history, hasLength(1));
-    },
-  );
+      'one successful guest redemption consumes one meal and one allowance',
+      () {
+    final before = container.read(mealFlowProvider);
+    final code = vm.issueGuestCode(1, 'falafel');
+    expect(code.payload, startsWith('ezwitti-demo:redemption:'));
+    expect(container.read(mealFlowProvider).inventory[1], 18);
+    vm.redeemGuest(code.id, 1);
+    final after = container.read(mealFlowProvider);
+    expect(after.inventory[1], 17);
+    expect(after.allowance, 1);
+    expect(after.guestCode, isNull);
+    expect(before.inventory[1], 18);
+    expect(
+      () => vm.redeemGuest(code.id, 1),
+      throwsA(failure(FlowError.used)),
+    );
+    expect(container.read(mealFlowProvider).history, hasLength(1));
+  });
 
   test('expired codes do not consume balances and may be replaced', () {
     final code = vm.issueGuestCode(1, 'hummus');
@@ -123,75 +121,74 @@ void main() {
   });
 
   test(
-    'unavailable meals, closed restaurants and invalid quantities are rejected',
-    () {
-      // The real branches are all open with full menus, so this rule check
-      // adds a closed branch and a dish that is off today.
-      const offToday = Meal(
-        id: 'falafel-off',
-        nameAr: 'فلافل',
-        nameEn: 'Falafel',
-        descriptionAr: '',
-        descriptionEn: '',
-        image: 'assets/images/falafel.png',
-        available: false,
-      );
-      final downtown = DemoRestaurantRepository.branches.first;
-      final fixture = ProviderContainer(
-        overrides: [
-          restaurantRepositoryProvider.overrideWithValue(
-            DemoRestaurantRepository(
-              initialInventory: const {1: 18, 9: 5},
-              restaurants: [
-                Restaurant(
-                  id: 1,
-                  nameAr: downtown.nameAr,
-                  nameEn: downtown.nameEn,
-                  areaAr: downtown.areaAr,
-                  areaEn: downtown.areaEn,
-                  price: downtown.price,
-                  image: downtown.image,
-                  latitude: downtown.latitude,
-                  longitude: downtown.longitude,
-                  meals: [...downtown.meals, offToday],
-                ),
-                Restaurant(
-                  id: 9,
-                  nameAr: 'مغلق',
-                  nameEn: 'Closed',
-                  areaAr: '',
-                  areaEn: '',
-                  price: 1,
-                  image: downtown.image,
-                  latitude: downtown.latitude,
-                  longitude: downtown.longitude,
-                  meals: downtown.meals,
-                  open: false,
-                ),
-              ],
-            ),
+      'unavailable meals, closed restaurants and invalid quantities are rejected',
+      () {
+    // The real branches are all open with full menus, so this rule check
+    // adds a closed branch and a dish that is off today.
+    const offToday = Meal(
+      id: 'falafel-off',
+      nameAr: 'فلافل',
+      nameEn: 'Falafel',
+      descriptionAr: '',
+      descriptionEn: '',
+      image: 'assets/images/falafel.png',
+      available: false,
+    );
+    final downtown = DemoRestaurantRepository.branches.first;
+    final fixture = ProviderContainer(
+      overrides: [
+        restaurantRepositoryProvider.overrideWithValue(
+          DemoRestaurantRepository(
+            initialInventory: const {1: 18, 9: 5},
+            restaurants: [
+              Restaurant(
+                id: 1,
+                nameAr: downtown.nameAr,
+                nameEn: downtown.nameEn,
+                areaAr: downtown.areaAr,
+                areaEn: downtown.areaEn,
+                price: downtown.price,
+                image: downtown.image,
+                latitude: downtown.latitude,
+                longitude: downtown.longitude,
+                meals: [...downtown.meals, offToday],
+              ),
+              Restaurant(
+                id: 9,
+                nameAr: 'مغلق',
+                nameEn: 'Closed',
+                areaAr: '',
+                areaEn: '',
+                price: 1,
+                image: downtown.image,
+                latitude: downtown.latitude,
+                longitude: downtown.longitude,
+                meals: downtown.meals,
+                open: false,
+              ),
+            ],
           ),
-        ],
-      );
-      addTearDown(fixture.dispose);
-      final vm = fixture.read(mealFlowProvider.notifier);
+        ),
+      ],
+    );
+    addTearDown(fixture.dispose);
+    final vm = fixture.read(mealFlowProvider.notifier);
+    expect(
+      () => vm.issueGuestCode(1, 'falafel-off'),
+      throwsA(failure(FlowError.mealUnavailable)),
+    );
+    expect(
+      () => vm.issueGuestCode(9, 'falafel'),
+      throwsA(failure(FlowError.closed)),
+    );
+    for (final quantity in [0, 51]) {
       expect(
-        () => vm.issueGuestCode(1, 'falafel-off'),
-        throwsA(failure(FlowError.mealUnavailable)),
+        () => vm.activateSponsorship(1, quantity, paymentReceived: true),
+        throwsA(failure(FlowError.invalidQuantity)),
       );
-      expect(
-        () => vm.issueGuestCode(9, 'falafel'),
-        throwsA(failure(FlowError.closed)),
-      );
-      for (final quantity in [0, 51]) {
-        expect(
-          () => vm.activateSponsorship(1, quantity, paymentReceived: true),
-          throwsA(failure(FlowError.invalidQuantity)),
-        );
-      }
-      expect(fixture.read(mealFlowProvider).history, isEmpty);
-    },
-  );
+    }
+    expect(fixture.read(mealFlowProvider).history, isEmpty);
+  });
 
   test('the real branches carry their own currency and distance', () {
     final repository = DemoRestaurantRepository();
@@ -240,27 +237,26 @@ void main() {
   });
 
   test(
-    'typed codes reject unknown, wrong-restaurant and wrong-purpose codes',
-    () {
-      final guest = vm.issueGuestCode(1, 'falafel');
-      expect(
-        () => vm.redeemGuestByShortCode('ZZZZZZ', 1),
-        throwsA(failure(FlowError.invalid)),
-      );
-      expect(
-        () => vm.redeemGuestByShortCode(guest.shortCode, 2),
-        throwsA(failure(FlowError.wrongRestaurant)),
-      );
-      expect(
-        () => vm.completeSponsorshipByShortCode(guest.shortCode, 1),
-        throwsA(failure(FlowError.invalid)),
-      );
-      final sponsor = vm.activateSponsorship(1, 3, paymentReceived: true);
-      expect(sponsor.shortCode, isNot(guest.shortCode));
-      vm.completeSponsorshipByShortCode(sponsor.shortCode, 1);
-      expect(container.read(mealFlowProvider).inventory[1], 21);
-    },
-  );
+      'typed codes reject unknown, wrong-restaurant and wrong-purpose codes',
+      () {
+    final guest = vm.issueGuestCode(1, 'falafel');
+    expect(
+      () => vm.redeemGuestByShortCode('ZZZZZZ', 1),
+      throwsA(failure(FlowError.invalid)),
+    );
+    expect(
+      () => vm.redeemGuestByShortCode(guest.shortCode, 2),
+      throwsA(failure(FlowError.wrongRestaurant)),
+    );
+    expect(
+      () => vm.completeSponsorshipByShortCode(guest.shortCode, 1),
+      throwsA(failure(FlowError.invalid)),
+    );
+    final sponsor = vm.activateSponsorship(1, 3, paymentReceived: true);
+    expect(sponsor.shortCode, isNot(guest.shortCode));
+    vm.completeSponsorshipByShortCode(sponsor.shortCode, 1);
+    expect(container.read(mealFlowProvider).inventory[1], 21);
+  });
 
   test('typed codes expire with the code', () {
     final code = vm.issueGuestCode(1, 'falafel');

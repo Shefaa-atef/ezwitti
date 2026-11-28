@@ -755,4 +755,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String allowanceOf(String left, String total) {
     return '$left من $total';
   }
+
+  @override
+  String get errorNotConfigured => 'الخدمة غير مهيّأة بعد. حاول لاحقًا.';
+
+  @override
+  String get errorInvalidCredentials =>
+      'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+
+  @override
+  String get errorEmailInUse =>
+      'يوجد حساب بهذا البريد. سجّل الدخول بدلًا من ذلك.';
+
+  @override
+  String get errorWeakPassword => 'اختر كلمة مرور أقوى.';
+
+  @override
+  String get errorConfirmEmail =>
+      'أكّد بريدك من الرسالة المرسلة إليك، ثم سجّل الدخول.';
+
+  @override
+  String get errorTooManyRequests =>
+      'محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا.';
+
+  @override
+  String get waitingForScan => 'بانتظار مسح الرمز…';
+
+  @override
+  String get resetEmailSent =>
+      'إن كان لهذا البريد حساب، فستصلك رسالة لإعادة تعيين كلمة المرور.';
 }

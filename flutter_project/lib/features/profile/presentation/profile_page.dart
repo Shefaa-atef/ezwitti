@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/backend/app_backend.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/brand_assets.dart';
 import '../../../l10n/language_vm/language_providers.dart';
@@ -255,7 +256,11 @@ class ProfilePage extends ConsumerWidget {
                   current: option == role,
                   onTap: () {
                     HapticFeedback.mediumImpact();
-                    ref.read(mealFlowProvider.notifier).chooseRole(option);
+                    ref.read(appBackendProvider).switchRole(option).catchError((
+                      Object error,
+                    ) {
+                      if (context.mounted) showAppError(context, error);
+                    });
                   },
                 ),
               ),
@@ -273,7 +278,7 @@ class ProfilePage extends ConsumerWidget {
               body: s.logOutBody,
               confirm: s.logOut,
             );
-            if (confirmed) ref.read(mealFlowProvider.notifier).signOut();
+            if (confirmed) await ref.read(appBackendProvider).signOut();
           },
         ),
         const SizedBox(height: 8),

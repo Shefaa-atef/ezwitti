@@ -1,4 +1,4 @@
-// AI-assisted change: Form for name, phone and email with validation; saving goes through the profile view model.
+// AI-assisted change: Form for name, phone and email with validation; saving goes through the profile view model and, in live mode, the API.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,9 +40,21 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> {
       return;
     }
     setState(() => _saving = true);
-    await ref
-        .read(profileProvider.notifier)
-        .saveDetails(name: _name.text, phone: _phone.text, email: _email.text);
+    try {
+      await ref
+          .read(profileProvider.notifier)
+          .saveDetails(
+            name: _name.text,
+            phone: _phone.text,
+            email: _email.text,
+          );
+    } catch (error) {
+      if (mounted) {
+        setState(() => _saving = false);
+        showAppError(context, error);
+      }
+      return;
+    }
     if (!mounted) return;
     HapticFeedback.mediumImpact();
     final messenger = ScaffoldMessenger.of(context);

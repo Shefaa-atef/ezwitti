@@ -28,7 +28,7 @@ class ManualCodeEntry extends StatefulWidget {
     required this.onSubmit,
     this.autofocus = false,
   });
-  final bool Function(String code) onSubmit;
+  final Future<bool> Function(String code) onSubmit;
   final bool autofocus;
   @override
   State<ManualCodeEntry> createState() => _ManualCodeEntryState();
@@ -36,6 +36,7 @@ class ManualCodeEntry extends StatefulWidget {
 
 class _ManualCodeEntryState extends State<ManualCodeEntry> {
   final _code = TextEditingController();
+  var _busy = false;
 
   @override
   void dispose() {
@@ -45,10 +46,15 @@ class _ManualCodeEntryState extends State<ManualCodeEntry> {
 
   bool get _complete => normalizeShortCode(_code.text).length == 6;
 
-  void _submit() {
-    if (!_complete) return;
+  Future<void> _submit() async {
+    if (!_complete || _busy) return;
     FocusScope.of(context).unfocus();
-    if (widget.onSubmit(normalizeShortCode(_code.text))) _code.clear();
+    setState(() => _busy = true);
+    try {
+      if (await widget.onSubmit(normalizeShortCode(_code.text))) _code.clear();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -98,8 +104,16 @@ class _ManualCodeEntryState extends State<ManualCodeEntry> {
         ),
         const SizedBox(height: 14),
         FilledButton.icon(
-          icon: const Icon(Icons.keyboard_outlined),
-          onPressed: _complete ? _submit : null,
+          icon: _busy
+              ? const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.2,
+                    color: AppColors.paper,
+                  ),
+                )
+              : const Icon(Icons.keyboard_outlined),
+          onPressed: _complete && !_busy ? _submit : null,
           label: Text(s.submitCode),
         ),
       ],
@@ -133,7 +147,7 @@ Future<String?> showCodeEntrySheet(BuildContext context) =>
           autofocus: true,
           onSubmit: (code) {
             Navigator.pop(sheet, code);
-            return true;
+            return Future.value(true);
           },
         ),
       ),

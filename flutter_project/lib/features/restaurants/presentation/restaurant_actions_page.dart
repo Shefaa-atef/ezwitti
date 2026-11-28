@@ -1,7 +1,8 @@
-// AI-assisted change: Keeps restaurant payment confirmation separate from guest-code scanning, with the shared rolling stepper, a drawn scanner viewfinder, and typed code entry as an alternative to scanning.
+// AI-assisted change: Restaurant payment confirmation and guest-code serving through the backend (on-device or live), with the rolling stepper, a drawn viewfinder, and typed code entry; demo scan buttons exist only on-device.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../app/backend/app_backend.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
 import '../../meal_sponsorships/domain/models/meal_code.dart';
@@ -20,6 +21,27 @@ class RestaurantConfirmPage extends ConsumerStatefulWidget {
 class _RestaurantConfirmPageState extends ConsumerState<RestaurantConfirmPage> {
   var quantity = 5;
   var paid = false;
+  var _busy = false;
+
+  Future<void> _confirm() async {
+    setState(() => _busy = true);
+    try {
+      final code = await ref
+          .read(appBackendProvider)
+          .confirmSponsorship(1, quantity);
+      if (!mounted) return;
+      HapticFeedback.mediumImpact();
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => MealCodePage(code: code)),
+      );
+    } catch (error) {
+      if (mounted) showAppError(context, error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = l10n(context);
@@ -64,28 +86,7 @@ class _RestaurantConfirmPageState extends ConsumerState<RestaurantConfirmPage> {
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(20, 8, 20, 16),
         child: FilledButton(
-          onPressed: paid
-              ? () {
-                  try {
-                    final code = ref
-                        .read(mealFlowProvider.notifier)
-                        .activateSponsorship(
-                          1,
-                          quantity,
-                          paymentReceived: paid,
-                        );
-                    HapticFeedback.mediumImpact();
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => MealCodePage(code: code),
-                      ),
-                    );
-                  } on FlowFailure catch (error) {
-                    showFlowError(context, error);
-                  }
-                }
-              : null,
+          onPressed: paid && !_busy ? _confirm : null,
           child: Text(s.activateSponsorCode),
         ),
       ),
@@ -99,6 +100,7 @@ class GuestScanPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = l10n(context);
+    final backend = ref.watch(appBackendProvider);
     final code = ref.watch(mealFlowProvider).guestCode;
     void showReceipt(MealEvent event) => Navigator.push(
       context,
@@ -115,52 +117,53 @@ class GuestScanPage extends ConsumerWidget {
           textAlign: TextAlign.center,
           style: const TextStyle(color: AppColors.muted),
         ),
-        const SizedBox(height: 22),
-        FilledButton.icon(
-          icon: const Icon(Icons.qr_code_scanner),
-          onPressed: code == null
-              ? null
-              : () {
-                  try {
-                    showReceipt(
-                      ref
-                          .read(mealFlowProvider.notifier)
-                          .redeemGuest(code.id, 1),
-                    );
-                  } on FlowFailure catch (error) {
-                    showFlowError(context, error);
-                  }
-                },
-          label: Text(s.simulateGuestScan),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 22),
-          child: Row(
-            children: [
-              const Expanded(child: Divider()),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  s.orLabel,
-                  style: const TextStyle(color: AppColors.muted),
-                ),
-              ),
-              const Expanded(child: Divider()),
-            ],
+        // TODO(camera): live mode reads guest codes by typing until camera
+        // scanning is added; the demo button only exists on-device, where
+        // the guest's code is on the same phone.
+        if (!backend.live) ...[
+          const SizedBox(height: 22),
+          FilledButton.icon(
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: code == null
+                ? null
+                : () async {
+                    try {
+                      showReceipt(
+                        await backend.redeemGuestCode(code.shortCode, 1),
+                      );
+                    } catch (error) {
+                      if (context.mounted) showAppError(context, error);
+                    }
+                  },
+            label: Text(s.simulateGuestScan),
           ),
-        ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 22),
+            child: Row(
+              children: [
+                const Expanded(child: Divider()),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Text(
+                    s.orLabel,
+                    style: const TextStyle(color: AppColors.muted),
+                  ),
+                ),
+                const Expanded(child: Divider()),
+              ],
+            ),
+          ),
+        ] else
+          const SizedBox(height: 26),
         // Staff type the six characters printed under the guest's QR.
         ManualCodeEntry(
-          onSubmit: (entered) {
+          onSubmit: (entered) async {
             try {
-              showReceipt(
-                ref
-                    .read(mealFlowProvider.notifier)
-                    .redeemGuestByShortCode(entered, 1),
-              );
+              final event = await backend.redeemGuestCode(entered, 1);
+              if (context.mounted) showReceipt(event);
               return true;
-            } on FlowFailure catch (error) {
-              showFlowError(context, error);
+            } catch (error) {
+              if (context.mounted) showAppError(context, error);
               return false;
             }
           },

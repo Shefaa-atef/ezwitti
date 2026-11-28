@@ -7,7 +7,7 @@ import 'package:latlong2/latlong.dart' hide Path;
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_widgets.dart';
 import '../../auth/domain/models/app_role.dart';
-import '../../meal_sponsorships/domain/models/meal_code.dart';
+import '../../../app/backend/app_backend.dart';
 import '../../meal_sponsorships/providers/meal_flow_providers.dart';
 import '../../meal_sponsorships/presentation/sponsorship_page.dart';
 import '../../meal_redemptions/presentation/meal_code_page.dart';
@@ -22,8 +22,9 @@ class RestaurantPage extends ConsumerStatefulWidget {
 
 class _RestaurantPageState extends ConsumerState<RestaurantPage> {
   String? selected;
+  var _busy = false;
 
-  void _act(Restaurant r, bool isGuest) {
+  Future<void> _act(Restaurant r, bool isGuest) async {
     if (!isGuest) {
       Navigator.push(
         context,
@@ -31,17 +32,21 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> {
       );
       return;
     }
+    setState(() => _busy = true);
     try {
-      final code = ref
-          .read(mealFlowProvider.notifier)
+      final code = await ref
+          .read(appBackendProvider)
           .issueGuestCode(r.id, selected!);
+      if (!mounted) return;
       HapticFeedback.mediumImpact();
-      Navigator.push(
+      await Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => MealCodePage(code: code)),
       );
-    } on FlowFailure catch (error) {
-      showFlowError(context, error);
+    } catch (error) {
+      if (mounted) showAppError(context, error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -200,7 +205,7 @@ class _RestaurantPageState extends ConsumerState<RestaurantPage> {
         child: SafeArea(
           minimum: const EdgeInsets.fromLTRB(20, 12, 20, 16),
           child: FilledButton(
-            onPressed: canAct ? () => _act(r, isGuest) : null,
+            onPressed: canAct && !_busy ? () => _act(r, isGuest) : null,
             child: Text(
               !r.open
                   ? s.closedNow

@@ -1,4 +1,4 @@
-// AI-assisted change: Local inventory, allowance and one-use code rules, with typeable short codes, session sign-out and history clearing, ready for later server integration.
+// AI-assisted change: Local inventory, allowance and one-use code rules for on-device mode, plus applyServer for live mode where the API is the authority.
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,6 +81,28 @@ class MealFlowVm extends Notifier<MealFlowState> {
 
   /// Removes past activity without touching balances or active codes.
   void clearHistory() => state = state.copyWith(history: const []);
+
+  /// Live mode: replaces balances, codes and history with what the server
+  /// reports. The server is the authority; local rules are not applied.
+  void applyServer({
+    AppRole? role,
+    Map<int, int>? inventory,
+    int? allowance,
+    List<MealEvent>? history,
+    MealCode? guestCode,
+    bool clearGuest = false,
+    MealCode? sponsorCode,
+    bool clearSponsor = false,
+  }) => state = state.copyWith(
+    role: role,
+    inventory: inventory,
+    allowance: allowance,
+    history: history,
+    guestCode: guestCode,
+    clearGuest: clearGuest,
+    sponsorCode: sponsorCode,
+    clearSponsor: clearSponsor,
+  );
 
   String _newShortCode() {
     String code;

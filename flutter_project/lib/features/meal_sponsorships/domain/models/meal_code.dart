@@ -1,4 +1,4 @@
-// AI-assisted change: Separates the two code purposes, adds a typeable short code to each, and records immutable history entries.
+// AI-assisted change: Code purposes, typeable short codes whose QR payload matches the API, JSON readers for API codes and history, and the shared flow errors.
 enum CodePurpose { sponsorship, redemption }
 
 class MealCode {
@@ -20,7 +20,20 @@ class MealCode {
   final int restaurantId, quantity;
   final String? mealId;
   final DateTime expiresAt;
-  String get payload => 'ezwitti-demo:${purpose.name}:$id';
+
+  /// What the QR image encodes. The API accepts this or the typed short code.
+  String get payload => 'ezwitti:$shortCode';
+
+  /// Reads a code from the API (`toCodeResponse` in the backend).
+  factory MealCode.fromJson(Map<String, dynamic> json) => MealCode(
+    id: json['id'] as String,
+    purpose: CodePurpose.values.byName(json['purpose'] as String),
+    restaurantId: (json['restaurantId'] as num).toInt(),
+    expiresAt: DateTime.parse(json['expiresAt'] as String).toLocal(),
+    shortCode: json['shortCode'] as String,
+    mealId: json['mealId'] as String?,
+    quantity: (json['quantity'] as num?)?.toInt() ?? 1,
+  );
 }
 
 class MealEvent {
@@ -35,6 +48,15 @@ class MealEvent {
   final int restaurantId, quantity;
   final DateTime date;
   final String? mealId;
+
+  /// Reads a history entry from the API (`toEventResponse` in the backend).
+  factory MealEvent.fromJson(Map<String, dynamic> json) => MealEvent(
+    purpose: CodePurpose.values.byName(json['purpose'] as String),
+    restaurantId: (json['restaurantId'] as num).toInt(),
+    quantity: (json['quantity'] as num).toInt(),
+    date: DateTime.parse(json['date'] as String).toLocal(),
+    mealId: json['mealId'] as String?,
+  );
 }
 
 enum FlowError {
