@@ -58,9 +58,9 @@ void main() {
     final answer = await ask('أي المطاعم فيها وجبات الآن؟', 'ar');
     final lines = answer.split('\n');
     expect(lines.first, AssistantStrings.ar.restaurantsNowIntro);
-    expect(lines[1], contains('دار عزوتي'));
+    expect(lines[1], contains('عزوتي وسط البلد'));
     expect(lines[1], contains('18'));
-    expect(answer, isNot(contains('سفرة عمّان')), reason: 'closed, no stock');
+    expect(lines[2], contains('عزوتي سمائل'));
   });
 
   group('Gemini through the API', () {
@@ -153,7 +153,7 @@ void main() {
       find.textContaining(AssistantStrings.ar.restaurantsNowIntro),
       findsOneWidget,
     );
-    expect(find.textContaining('دار عزوتي'), findsOneWidget);
+    expect(find.textContaining('عزوتي وسط البلد'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'كيف أستلم وجبتي؟');
     await tester.pump();

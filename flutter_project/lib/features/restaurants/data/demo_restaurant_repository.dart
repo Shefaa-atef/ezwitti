@@ -21,6 +21,7 @@ class DemoRestaurantRepository extends RestaurantRepository {
   final Map<int, int> initialInventory;
   @override
   final int initialAllowance;
+  @override
   final List<Restaurant> restaurants;
 
   /// The point distances are measured from. The app has no user location, so
@@ -150,6 +151,4 @@ class DemoRestaurantRepository extends RestaurantRepository {
       original: true,
     ),
   ];
-
-  Restaurant find(int id) => restaurants.firstWhere((r) => r.id == id);
 }
