@@ -1,10 +1,11 @@
-<!-- AI-assisted change: Documents the workspace and the setup steps that switch the app from on-device demo data to Supabase, the Express API and the Gemini assistant, saying what each step turns on. -->
+<!-- AI-assisted change: Documents the workspace and the setup steps that switch the app from on-device demo data to Supabase, the Express API and the Gemini assistant, saying what each step turns on, and noting that the on-device branches differ from the database seed; links the project status guide. -->
 # Ezwitti
 
 Ezwitti connects Azem (meal sponsors), Mazoom (meal recipients), and participating restaurants. Azem pays the restaurant directly, the restaurant confirms receipt and shows a code that Azem scans or types, and Mazoom later collects an available meal with a temporary code.
 
 | Area | Where to start | What exists today |
 | --- | --- | --- |
+| Project status | [Project status](docs/project-status.md) | What is done, the languages, tools and services used, what is left and how to do each part |
 | Flutter mobile app | [Flutter guide](flutter_project/README.md) | Arabic/English screens for the three roles: email sign-up, map, codes, profile. Runs on-device with demo data, or live against the backend |
 | Express and Supabase | [Backend guide](backend_%26_ai/README.md) | Database tables, security rules and transaction functions; API for accounts, restaurants, codes, sponsorships and history |
 | Hackathon AI assistant | [Backend guide → Hackathon assistant](backend_%26_ai/README.md#hackathon-assistant) and `flutter_project/hackathon/` | Gemini chat endpoint plus the in-app chat screen; answers from the app's FAQ until Gemini is set up |
@@ -41,6 +42,7 @@ Never commit `.env` or `config/dart_defines.json`; both are git-ignored. Only th
 - A guest's ticket and a restaurant's confirmation code wait for the other side ("Waiting for the code to be scanned…") and open the receipt by themselves.
 - Activity history lives on the server, so "Clear activity history" appears only on-device.
 - For the demo every restaurant account works for Dar Ezwitti (`TODO(restaurant onboarding)`).
+- The on-device demo shows the two real Ezwitti branches (Downtown Amman in JOD, Samail in Oman in OMR), but the database seed still holds the four earlier sample Amman restaurants with no currency, so live mode shows those until the seed is updated. See the [Flutter guide](flutter_project/README.md#what-works-locally).
 
 ## Repository
 

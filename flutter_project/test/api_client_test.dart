@@ -118,7 +118,8 @@ void main() {
     expect(restaurant.image, 'assets/images/storefront.png');
     expect(restaurant.meals.single.id, 'chicken');
     expect(restaurant.price, 2.0);
-    expect(restaurant.distanceKm, greaterThan(0));
+    expect(restaurant.currency, Currency.jod);
+    expect(restaurant.distanceKmFrom(31.958, 35.905), greaterThan(0));
     expect(repository.initialInventory, {1: 18});
     expect(assetForImageKey(null), 'assets/images/jordanian-table.png');
 
