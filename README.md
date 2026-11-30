@@ -31,10 +31,10 @@ Run this in the Codespaces terminal.
 
 ```bash
 cd flutter_project
-flutter run -d web-server --web-hostname 0.0.0.0 --web-port 8555
+flutter run -d web-server --release --no-web-resources-cdn --web-hostname 0.0.0.0 --web-port 8555
 ```
 
-Open **Ezwitti web preview** from the **Ports** panel after the server starts. This runs the on-device demo with sample data. For live testing, follow the Supabase and app settings below, set `API_BASE_URL` to an HTTPS test API reachable by your browser, and append `--dart-define-from-file=config/dart_defines.json` to the preview command. Use a hosted API for browser-based live testing and keep the Supabase service key on the backend.
+Open **Ezwitti web preview** from the **Ports** panel after the server starts. This builds the on-device demo with sample data. After editing Dart code, stop and rerun the preview command to see the changes. For live testing, follow the Supabase and app settings below, set `API_BASE_URL` to an HTTPS test API reachable by your browser, and append `--dart-define-from-file=config/dart_defines.json` to the preview command. Use a hosted API for browser-based live testing and keep the Supabase service key on the backend.
 
 ## Setup steps (each programmer, once)
 Search the code for `TODO(setup)`; every one belongs to a step below.
