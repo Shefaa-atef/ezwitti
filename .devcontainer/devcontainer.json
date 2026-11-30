@@ -1,0 +1,19 @@
+// AI-assisted change: Sets up browser-based development and forwards Ezwitti's Flutter web preview.
+{
+  "name": "Ezwitti",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "node",
+  "postCreateCommand": "cd flutter_project && flutter pub get",
+  "forwardPorts": [8555],
+  "portsAttributes": {
+    "8555": {
+      "label": "Ezwitti web preview",
+      "onAutoForward": "notify"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["Dart-Code.flutter"]
+    }
+  }
+}
