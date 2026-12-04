@@ -7,7 +7,7 @@ import { mealRedemptionsRouter } from './modules/meal_redemptions/routes.js';
 import { mealSponsorshipsRouter } from './modules/meal_sponsorships/routes.js';
 import { restaurantsRouter } from './modules/restaurants/routes.js';
 import { errorHandler, notFound } from './middleware/errors.js';
-
+import { menusRouter } from './modules/menus/routes.js';
 /**
  * @param {{ routers?: import('express').Router[] }} options
  *   Additional routers mounted under /api before the 404 handler.
@@ -25,6 +25,7 @@ export function createApp({ routers = [] } = {}) {
   for (const router of [
     accountsRouter(),
     restaurantsRouter(),
+    menusRouter(),
     mealRedemptionsRouter(),
     mealSponsorshipsRouter(),
     mealHistoryRouter(),
