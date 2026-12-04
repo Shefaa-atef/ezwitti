@@ -46,6 +46,9 @@ export function fromSupabaseError(error) {
   if (error.code === 'PGRST116') {
     return new AppError(404, 'notFound');
   }
+    if (message.includes('meal_has_sponsorship_or_redemption')) {
+    return new AppError(409, 'mealHasActivity');
+  }
   const unexpected = new AppError(502, 'databaseError');
   unexpected.cause = error;
   return unexpected;

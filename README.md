@@ -1,4 +1,4 @@
-<!-- AI-assisted change: Documents the workspace and the setup steps that switch the app from on-device demo data to Supabase, the Express API and the Gemini assistant, saying what each step turns on, and noting that the on-device branches differ from the database seed; links the project status guide. -->
+<!-- AI-assisted change: Documents the workspace and the setup steps that switch the app from on-device demo data to Supabase, the Express API and the Gemini assistant, saying what each step turns on, and noting that the on-device branches differ from the database seed; links the project status guide and documents browser development with Codespaces. -->
 # Ezwitti
 
 Ezwitti connects Azem (meal sponsors), Mazoom (meal recipients), and participating restaurants. Azem pays the restaurant directly, the restaurant confirms receipt and shows a code that Azem scans or types, and Mazoom later collects an available meal with a temporary code.
@@ -22,6 +22,19 @@ cd flutter_project
 flutter run -d chrome                                   # real app
 flutter run -d chrome -t hackathon/lib/main_hackathon.dart   # with the chat button
 ```
+
+## Develop in GitHub Codespaces
+
+Open the repository on GitHub and choose **Code → Codespaces → Create codespace on main**. You need repository access and available Codespaces usage. The [dev container](.devcontainer/devcontainer.json) installs Flutter 3.41.3 and Node.js 22 in the cloud and fetches the Flutter dependencies on first creation.
+
+Run this in the Codespaces terminal.
+
+```bash
+cd flutter_project
+flutter run -d web-server --release --no-web-resources-cdn --web-hostname 0.0.0.0 --web-port 8555
+```
+
+Open **Ezwitti web preview** from the **Ports** panel after the server starts. This builds the on-device demo with sample data. After editing Dart code, stop and rerun the preview command to see the changes. For live testing, follow the Supabase and app settings below, set `API_BASE_URL` to an HTTPS test API reachable by your browser, and append `--dart-define-from-file=config/dart_defines.json` to the preview command. Use a hosted API for browser-based live testing and keep the Supabase service key on the backend.
 
 ## Setup steps (each programmer, once)
 Search the code for `TODO(setup)`; every one belongs to a step below.
