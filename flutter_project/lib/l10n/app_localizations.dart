@@ -1873,6 +1873,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Only this restaurant\'s account can do this.'**
   String get errorForbidden;
+
+  /// No description provided for @restaurantNotLinkedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurant not linked'**
+  String get restaurantNotLinkedTitle;
+
+  /// No description provided for @restaurantNotLinkedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account isn\'t linked to a restaurant yet. Restaurant onboarding is coming soon.'**
+  String get restaurantNotLinkedHint;
 }
 
 class _AppLocalizationsDelegate

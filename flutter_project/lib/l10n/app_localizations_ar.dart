@@ -942,4 +942,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errorForbidden => 'يمكن لحساب هذا المطعم فقط تنفيذ هذا الإجراء.';
+
+  @override
+  String get restaurantNotLinkedTitle => 'المطعم غير مرتبط بعد';
+
+  @override
+  String get restaurantNotLinkedHint =>
+      'حسابك غير مرتبط بمطعم حتى الآن. سيتم توفير عملية انضمام المطاعم قريبًا.';
 }

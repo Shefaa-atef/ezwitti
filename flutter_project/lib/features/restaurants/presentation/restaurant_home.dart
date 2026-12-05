@@ -1,4 +1,4 @@
-// AI-assisted change: Shows the signed-in restaurant's stock, actions, menu, activity totals, and recent history using its profile restaurant ID.
+// AI-assisted change: Removes the ?? 1 fallback on restaurantId so restaurant staff no longer silently see branch 1's price/stock. When a profile has no linked restaurant (restaurant onboarding is not yet built), a placeholder is shown instead. Re-applies the AI-assisted change note for this modification.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
@@ -15,9 +15,13 @@ class RestaurantHome extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(mealFlowProvider);
-    final restaurantId = ref.watch(profileProvider).restaurantId ?? 1;
+    final profile = ref.watch(profileProvider);
+    final restaurantId = profile.restaurantId;
+    if (restaurantId == null) {
+      return _NotLinkedPlaceholder();
+    }
     final s = l10n(context);
-    final r = ref.watch(restaurantRepositoryProvider).find(restaurantId);
+    final r = ref.watch(restaurantRepositoryProvider).find(restaurantId!);
     final events = state.history
         .where((e) => e.restaurantId == restaurantId)
         .toList();
@@ -291,6 +295,34 @@ class _ActionTile extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+// Shown when a restaurant staff profile has no linked restaurant yet.
+// Restaurant onboarding is not built, so this is a placeholder until
+// staff can be linked to their own branch (TODO(restaurant onboarding)).
+class _NotLinkedPlaceholder extends StatelessWidget {
+  const _NotLinkedPlaceholder();
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        Icon(Icons.restaurant_menu, size: 64, color: AppColors.muted),
+        const SizedBox(height: 20),
+        Text(
+          'Restaurant not linked',
+          style: Theme.of(context).textTheme.headlineSmall,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'Your account isn\'t linked to a restaurant yet. Restaurant onboarding is coming soon.',
+          style: Theme.of(context).textTheme.bodyMedium,
+          textAlign: TextAlign.center,
+        ),
+      ],
     );
   }
 }

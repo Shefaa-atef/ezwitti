@@ -353,5 +353,7 @@
   "deleteMealBody": "It is removed from every menu. Meals with sponsorships or meal codes cannot be deleted.",
   "errorMealHasActivity": "This meal has sponsorships or meal codes, so it cannot be changed or deleted.",
   "errorAlreadyOnMenu": "This meal is already on the menu.",
-  "errorForbidden": "Only this restaurant's account can do this."
+  "errorForbidden": "Only this restaurant's account can do this.",
+  "restaurantNotLinkedTitle": "Restaurant not linked",
+  "restaurantNotLinkedHint": "Your account isn't linked to a restaurant yet. Restaurant onboarding is coming soon."
 }

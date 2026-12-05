@@ -956,4 +956,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorForbidden => 'Only this restaurant\'s account can do this.';
+
+  @override
+  String get restaurantNotLinkedTitle => 'Restaurant not linked';
+
+  @override
+  String get restaurantNotLinkedHint =>
+      'Your account isn\'t linked to a restaurant yet. Restaurant onboarding is coming soon.';
 }

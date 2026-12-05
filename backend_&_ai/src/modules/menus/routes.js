@@ -1,4 +1,4 @@
-
+// AI-assisted change: Scopes requireAuth to /restaurants and /meals only (line 22 was router.use(requireAuth) with no path, intercepting every /api request so unknown routes returned 503 instead of 404, breaking the hackathon assistant, and double-authenticating later routes). Matches the scoping pattern used by the other module routers.
 import { Router } from 'express';
 import { requireAuth } from '../../middleware/auth.js';
 import { requireInt, requireObject } from '../../validation.js';
@@ -19,7 +19,7 @@ import {
 export function menusRouter() {
   const router = Router();
 
-  router.use(requireAuth);
+  router.use(['/restaurants', '/meals'], requireAuth);
 
   router.get('/restaurants/:restaurantId/menus', async (request, response) => {
     const restaurantId = requireInt(
