@@ -148,7 +148,7 @@ test('restaurant rows become the app Restaurant shape', () => {
     area_ar: 'جبل اللويبدة',
     area_en: 'Jabal Al Lweibdeh',
     price: '2.00',
-    image: 'storefront.png',
+    image: 'assets/images/restaurant-ezwitti-wasat-albalad.png',
     latitude: 31.959,
     longitude: 35.9262,
     is_original: true,

@@ -97,7 +97,7 @@ void main() {
           'areaAr': 'جبل اللويبدة',
           'areaEn': 'Jabal Al Lweibdeh',
           'price': 2,
-          'image': 'storefront.png',
+          'image': 'assets/images/restaurant-ezwitti-wasat-albalad.png',
           'latitude': 31.959,
           'longitude': 35.9262,
           'original': true,
@@ -115,7 +115,7 @@ void main() {
         },
       ]);
     final restaurant = repository.find(1);
-    expect(restaurant.image, 'assets/images/storefront.png');
+    expect(restaurant.image, 'assets/images/restaurant-ezwitti-wasat-albalad.png');
     expect(restaurant.meals.single.id, 'chicken');
     expect(restaurant.price, 2.0);
     expect(restaurant.currency, Currency.jod);

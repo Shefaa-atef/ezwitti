@@ -5,10 +5,10 @@ insert into public.restaurants (
   latitude, longitude, is_original, is_open
 ) values
   (1, 'عزوتي وسط البلد', 'Ezwitti Downtown', 'شارع الملك حسين، وسط البلد، عمّان',
-   'King Hussein Street, Downtown Amman', 1.00, 'assets/images/storefront.png',
+   'King Hussein Street, Downtown Amman', 1.00, 'assets/images/restaurant-ezwitti-wasat-albalad.png',
    31.9532, 35.9318, true, true),
   (2, 'عزوتي سمائل', 'Ezwitti Samail', 'شارع المدرة، سمائل، عُمان',
-   'Al Madrah Street, Samail, Oman', 1.50, 'assets/images/food-chicken-sandwich.png',
+   'Al Madrah Street, Samail, Oman', 1.50, 'assets/images/restaurant-ezwitti-oman.png',
    23.3030, 57.9780, true, true)
 on conflict (id) do update set
   name_ar = excluded.name_ar, name_en = excluded.name_en,

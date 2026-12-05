@@ -124,7 +124,7 @@ class DemoRestaurantRepository extends RestaurantRepository {
       areaEn: 'King Hussein Street, Downtown Amman',
       price: 1,
       currency: Currency.jod,
-      image: 'assets/images/storefront.png',
+      image: 'assets/images/restaurant-ezwitti-wasat-albalad.png',
       latitude: 31.9532,
       longitude: 35.9318,
       meals: [qalayetBandora, foul, hummus, falafel, mufarakeh],
@@ -138,7 +138,7 @@ class DemoRestaurantRepository extends RestaurantRepository {
       areaEn: 'Al Madrah Street, Samail, Oman',
       price: 1.5,
       currency: Currency.omr,
-      image: 'assets/images/food-chicken-sandwich.png',
+      image: 'assets/images/restaurant-ezwitti-oman.png',
       latitude: 23.3030,
       longitude: 57.9780,
       meals: [
