@@ -504,6 +504,10 @@ void showAppError(BuildContext context, Object error) {
     'confirmEmail' => s.errorConfirmEmail,
     'tooManyRequests' => s.errorTooManyRequests,
     'validation' => s.error_checkInputTryAgain,
+    'notFound' => s.error_dataNotFound,
+    'forbidden' => s.errorForbidden,
+    'mealHasActivity' => s.errorMealHasActivity,
+    'alreadyOnMenu' => s.errorAlreadyOnMenu,
     _ => s.common_somethingWentWrong,
   };
   HapticFeedback.heavyImpact();

@@ -796,4 +796,164 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get resetEmailSent =>
       'If this email has an account, a reset link is on its way.';
+
+  @override
+  String get manageMenu => 'Manage menus';
+
+  @override
+  String get manageMenuHint => 'Menus and meals';
+
+  @override
+  String get menusTitle => 'Menus';
+
+  @override
+  String get newMenu => 'New menu';
+
+  @override
+  String get editMenu => 'Edit menu';
+
+  @override
+  String get noMenusTitle => 'No menus yet';
+
+  @override
+  String get noMenusBody => 'Create a menu, then add your meals to it.';
+
+  @override
+  String get menuActive => 'Shown';
+
+  @override
+  String get menuInactive => 'Hidden';
+
+  @override
+  String get allMeals => 'All meals';
+
+  @override
+  String get allMealsHint => 'Add, edit or pause your meals';
+
+  @override
+  String get nameArLabel => 'Name in Arabic';
+
+  @override
+  String get nameEnLabel => 'Name in English';
+
+  @override
+  String get descriptionArLabel => 'Description in Arabic';
+
+  @override
+  String get descriptionEnLabel => 'Description in English';
+
+  @override
+  String get fieldOptional => 'Optional';
+
+  @override
+  String get fieldRequired => 'Required';
+
+  @override
+  String get menuActiveLabel => 'Show this menu';
+
+  @override
+  String get menuActiveHint => 'Turn off to hide the menu without deleting it.';
+
+  @override
+  String get saveLabel => 'Save';
+
+  @override
+  String get deleteLabel => 'Delete';
+
+  @override
+  String get deleteMenu => 'Delete menu';
+
+  @override
+  String get deleteMenuTitle => 'Delete this menu?';
+
+  @override
+  String get deleteMenuBody =>
+      'Only the menu is removed. Its meals stay in your meal list.';
+
+  @override
+  String get menuMeals => 'Meals on this menu';
+
+  @override
+  String get addMealToMenu => 'Add meal';
+
+  @override
+  String get noMenuMealsTitle => 'This menu is empty';
+
+  @override
+  String get noMenuMealsBody => 'Add meals from your meal list.';
+
+  @override
+  String get removeFromMenu => 'Remove from menu';
+
+  @override
+  String get pickMealTitle => 'Choose a meal';
+
+  @override
+  String get allMealsOnMenu => 'Every meal is already on this menu.';
+
+  @override
+  String get createMealInstead => 'Create a new meal';
+
+  @override
+  String get mealsTitle => 'Meals';
+
+  @override
+  String get newMeal => 'New meal';
+
+  @override
+  String get editMeal => 'Edit meal';
+
+  @override
+  String get noMealsTitle => 'No meals yet';
+
+  @override
+  String get noMealsBody => 'Create your first meal.';
+
+  @override
+  String get mealsListLiveNote =>
+      'Shows the meals on your menus and the meals you added in this session.';
+
+  @override
+  String get slugLabel => 'Short code';
+
+  @override
+  String get slugHint =>
+      'Lower-case English letters, numbers and dashes, like falafel-wrap';
+
+  @override
+  String get slugInvalid =>
+      'Use lower-case English letters, numbers and dashes only.';
+
+  @override
+  String get mealPhoto => 'Photo';
+
+  @override
+  String get mealAvailableLabel => 'Available';
+
+  @override
+  String get mealAvailableHint =>
+      'Turn off when the meal runs out. Guests cannot choose it.';
+
+  @override
+  String get mealUnavailableTag => 'Not available';
+
+  @override
+  String get deleteMeal => 'Delete meal';
+
+  @override
+  String get deleteMealTitle => 'Delete this meal?';
+
+  @override
+  String get deleteMealBody =>
+      'It is removed from every menu. Meals with sponsorships or meal codes cannot be deleted.';
+
+  @override
+  String get errorMealHasActivity =>
+      'This meal has sponsorships or meal codes, so it cannot be changed or deleted.';
+
+  @override
+  String get errorAlreadyOnMenu => 'This meal is already on the menu.';
+
+  @override
+  String get errorForbidden => 'Only this restaurant\'s account can do this.';
 }

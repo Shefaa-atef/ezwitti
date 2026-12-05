@@ -1,4 +1,4 @@
-// AI-assisted change: Gives restaurant staff a large stock figure, two thumb-sized action tiles, a band of real session figures and recent activity.
+// AI-assisted change: Gives restaurant staff a large stock figure, two thumb-sized action tiles, a link to menu management, a band of real session figures and recent activity.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
@@ -6,6 +6,7 @@ import '../../../shared/widgets/app_widgets.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import '../../meal_sponsorships/domain/models/meal_code.dart';
 import '../../meal_sponsorships/providers/meal_flow_providers.dart';
+import '../../menus/presentation/menus_page.dart';
 import 'restaurant_actions_page.dart';
 
 class RestaurantHome extends ConsumerWidget {
@@ -115,6 +116,48 @@ class RestaurantHome extends ConsumerWidget {
                 ),
               ),
             ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Semantics(
+          button: true,
+          child: Pressable(
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const MenusPage()),
+            ),
+            child: Surface(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              child: Row(
+                children: [
+                  const Icon(Icons.menu_book_outlined, size: 26),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          s.manageMenu,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          s.manageMenuHint,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right,
+                    color: AppColors.faint,
+                    size: 20,
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 14),

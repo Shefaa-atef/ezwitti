@@ -1567,6 +1567,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'If this email has an account, a reset link is on its way.'**
   String get resetEmailSent;
+
+  /// No description provided for @manageMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage menus'**
+  String get manageMenu;
+
+  /// No description provided for @manageMenuHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Menus and meals'**
+  String get manageMenuHint;
+
+  /// No description provided for @menusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Menus'**
+  String get menusTitle;
+
+  /// No description provided for @newMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'New menu'**
+  String get newMenu;
+
+  /// No description provided for @editMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit menu'**
+  String get editMenu;
+
+  /// No description provided for @noMenusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No menus yet'**
+  String get noMenusTitle;
+
+  /// No description provided for @noMenusBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a menu, then add your meals to it.'**
+  String get noMenusBody;
+
+  /// No description provided for @menuActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown'**
+  String get menuActive;
+
+  /// No description provided for @menuInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get menuInactive;
+
+  /// No description provided for @allMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'All meals'**
+  String get allMeals;
+
+  /// No description provided for @allMealsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add, edit or pause your meals'**
+  String get allMealsHint;
+
+  /// No description provided for @nameArLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in Arabic'**
+  String get nameArLabel;
+
+  /// No description provided for @nameEnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in English'**
+  String get nameEnLabel;
+
+  /// No description provided for @descriptionArLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description in Arabic'**
+  String get descriptionArLabel;
+
+  /// No description provided for @descriptionEnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description in English'**
+  String get descriptionEnLabel;
+
+  /// No description provided for @fieldOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get fieldOptional;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get fieldRequired;
+
+  /// No description provided for @menuActiveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show this menu'**
+  String get menuActiveLabel;
+
+  /// No description provided for @menuActiveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off to hide the menu without deleting it.'**
+  String get menuActiveHint;
+
+  /// No description provided for @saveLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveLabel;
+
+  /// No description provided for @deleteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteLabel;
+
+  /// No description provided for @deleteMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete menu'**
+  String get deleteMenu;
+
+  /// No description provided for @deleteMenuTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this menu?'**
+  String get deleteMenuTitle;
+
+  /// No description provided for @deleteMenuBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the menu is removed. Its meals stay in your meal list.'**
+  String get deleteMenuBody;
+
+  /// No description provided for @menuMeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals on this menu'**
+  String get menuMeals;
+
+  /// No description provided for @addMealToMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Add meal'**
+  String get addMealToMenu;
+
+  /// No description provided for @noMenuMealsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This menu is empty'**
+  String get noMenuMealsTitle;
+
+  /// No description provided for @noMenuMealsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add meals from your meal list.'**
+  String get noMenuMealsBody;
+
+  /// No description provided for @removeFromMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from menu'**
+  String get removeFromMenu;
+
+  /// No description provided for @pickMealTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a meal'**
+  String get pickMealTitle;
+
+  /// No description provided for @allMealsOnMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Every meal is already on this menu.'**
+  String get allMealsOnMenu;
+
+  /// No description provided for @createMealInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new meal'**
+  String get createMealInstead;
+
+  /// No description provided for @mealsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meals'**
+  String get mealsTitle;
+
+  /// No description provided for @newMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'New meal'**
+  String get newMeal;
+
+  /// No description provided for @editMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit meal'**
+  String get editMeal;
+
+  /// No description provided for @noMealsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No meals yet'**
+  String get noMealsTitle;
+
+  /// No description provided for @noMealsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first meal.'**
+  String get noMealsBody;
+
+  /// No description provided for @mealsListLiveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows the meals on your menus and the meals you added in this session.'**
+  String get mealsListLiveNote;
+
+  /// No description provided for @slugLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Short code'**
+  String get slugLabel;
+
+  /// No description provided for @slugHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower-case English letters, numbers and dashes, like falafel-wrap'**
+  String get slugHint;
+
+  /// No description provided for @slugInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use lower-case English letters, numbers and dashes only.'**
+  String get slugInvalid;
+
+  /// No description provided for @mealPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get mealPhoto;
+
+  /// No description provided for @mealAvailableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get mealAvailableLabel;
+
+  /// No description provided for @mealAvailableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off when the meal runs out. Guests cannot choose it.'**
+  String get mealAvailableHint;
+
+  /// No description provided for @mealUnavailableTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available'**
+  String get mealUnavailableTag;
+
+  /// No description provided for @deleteMeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete meal'**
+  String get deleteMeal;
+
+  /// No description provided for @deleteMealTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this meal?'**
+  String get deleteMealTitle;
+
+  /// No description provided for @deleteMealBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It is removed from every menu. Meals with sponsorships or meal codes cannot be deleted.'**
+  String get deleteMealBody;
+
+  /// No description provided for @errorMealHasActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'This meal has sponsorships or meal codes, so it cannot be changed or deleted.'**
+  String get errorMealHasActivity;
+
+  /// No description provided for @errorAlreadyOnMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'This meal is already on the menu.'**
+  String get errorAlreadyOnMenu;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this restaurant\'s account can do this.'**
+  String get errorForbidden;
 }
 
 class _AppLocalizationsDelegate

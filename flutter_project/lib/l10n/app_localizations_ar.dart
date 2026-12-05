@@ -784,4 +784,162 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get resetEmailSent =>
       'إن كان لهذا البريد حساب، فستصلك رسالة لإعادة تعيين كلمة المرور.';
+
+  @override
+  String get manageMenu => 'إدارة قوائم الطعام';
+
+  @override
+  String get manageMenuHint => 'القوائم والوجبات';
+
+  @override
+  String get menusTitle => 'قوائم الطعام';
+
+  @override
+  String get newMenu => 'قائمة جديدة';
+
+  @override
+  String get editMenu => 'تعديل القائمة';
+
+  @override
+  String get noMenusTitle => 'لا توجد قوائم بعد';
+
+  @override
+  String get noMenusBody => 'أنشئ قائمة، ثم أضف وجباتك إليها.';
+
+  @override
+  String get menuActive => 'ظاهرة';
+
+  @override
+  String get menuInactive => 'مخفية';
+
+  @override
+  String get allMeals => 'كل الوجبات';
+
+  @override
+  String get allMealsHint => 'أضف وجباتك أو عدّلها أو أوقفها مؤقتًا';
+
+  @override
+  String get nameArLabel => 'الاسم بالعربية';
+
+  @override
+  String get nameEnLabel => 'الاسم بالإنجليزية';
+
+  @override
+  String get descriptionArLabel => 'الوصف بالعربية';
+
+  @override
+  String get descriptionEnLabel => 'الوصف بالإنجليزية';
+
+  @override
+  String get fieldOptional => 'اختياري';
+
+  @override
+  String get fieldRequired => 'مطلوب';
+
+  @override
+  String get menuActiveLabel => 'إظهار هذه القائمة';
+
+  @override
+  String get menuActiveHint => 'أوقف هذا الخيار لإخفاء القائمة دون حذفها.';
+
+  @override
+  String get saveLabel => 'حفظ';
+
+  @override
+  String get deleteLabel => 'حذف';
+
+  @override
+  String get deleteMenu => 'حذف القائمة';
+
+  @override
+  String get deleteMenuTitle => 'حذف هذه القائمة؟';
+
+  @override
+  String get deleteMenuBody =>
+      'تُحذف القائمة فقط، وتبقى وجباتها في قائمة وجباتك.';
+
+  @override
+  String get menuMeals => 'وجبات هذه القائمة';
+
+  @override
+  String get addMealToMenu => 'إضافة وجبة';
+
+  @override
+  String get noMenuMealsTitle => 'هذه القائمة فارغة';
+
+  @override
+  String get noMenuMealsBody => 'أضف وجبات من قائمة وجباتك.';
+
+  @override
+  String get removeFromMenu => 'إزالة من القائمة';
+
+  @override
+  String get pickMealTitle => 'اختر وجبة';
+
+  @override
+  String get allMealsOnMenu => 'كل الوجبات موجودة في هذه القائمة.';
+
+  @override
+  String get createMealInstead => 'إنشاء وجبة جديدة';
+
+  @override
+  String get mealsTitle => 'الوجبات';
+
+  @override
+  String get newMeal => 'وجبة جديدة';
+
+  @override
+  String get editMeal => 'تعديل الوجبة';
+
+  @override
+  String get noMealsTitle => 'لا توجد وجبات بعد';
+
+  @override
+  String get noMealsBody => 'أنشئ أول وجبة.';
+
+  @override
+  String get mealsListLiveNote =>
+      'تظهر هنا الوجبات الموجودة في قوائمك والوجبات التي أضفتها في هذه الجلسة.';
+
+  @override
+  String get slugLabel => 'الرمز المختصر';
+
+  @override
+  String get slugHint => 'أحرف إنجليزية صغيرة وأرقام وشرطات، مثل falafel-wrap';
+
+  @override
+  String get slugInvalid => 'استخدم أحرفًا إنجليزية صغيرة وأرقامًا وشرطات فقط.';
+
+  @override
+  String get mealPhoto => 'الصورة';
+
+  @override
+  String get mealAvailableLabel => 'متوفرة';
+
+  @override
+  String get mealAvailableHint =>
+      'أوقفها عند نفاد الوجبة، فلا يستطيع المعزوم اختيارها.';
+
+  @override
+  String get mealUnavailableTag => 'غير متوفرة';
+
+  @override
+  String get deleteMeal => 'حذف الوجبة';
+
+  @override
+  String get deleteMealTitle => 'حذف هذه الوجبة؟';
+
+  @override
+  String get deleteMealBody =>
+      'ستُزال من كل القوائم. لا يمكن حذف الوجبات التي لها عزومات أو رموز وجبات.';
+
+  @override
+  String get errorMealHasActivity =>
+      'لهذه الوجبة عزومات أو رموز وجبات، لذلك لا يمكن تعديلها أو حذفها.';
+
+  @override
+  String get errorAlreadyOnMenu => 'هذه الوجبة موجودة في القائمة.';
+
+  @override
+  String get errorForbidden => 'يمكن لحساب هذا المطعم فقط تنفيذ هذا الإجراء.';
 }
