@@ -12,6 +12,9 @@ Ezwitti connects Azem (meal sponsors), Mazoom (meal recipients), and participati
 | Arabic design prototype | [Prototype guide](figma_work_example/README.md) | Minimal RTL React reference from Figma |
 | Contributor guidance | [Agent instructions](AGENTS.md) | Workspace rules and links to the Flutter and backend skills |
 
+<!-- AI-assisted change: Explains the repaired live seed data, staff meal permissions, and Android local API networking configuration. -->
+The Supabase migrations seed both Ezwitti branches, their meals, and starting inventory. Apply every migration in order, including `0006_meal_write_grants.sql`, to a fresh or existing project. This forward migration repairs databases that already recorded the previous empty seed migration. Restaurant menu and meal writes are granted to authenticated users and remain limited by the restaurant ownership policies. Restaurant screens use the restaurant ID returned in each staff profile. Android includes Internet access and permits cleartext traffic for local emulator API URLs such as `http://10.0.2.2:3000`; use HTTPS for hosted APIs.
+
 The real version is `flutter_project/lib/main.dart` + `npm start`; it has no assistant. The hackathon version is `flutter_project/hackathon/lib/main_hackathon.dart` + `npm run start:hackathon`.
 
 ## Before setup: what already works

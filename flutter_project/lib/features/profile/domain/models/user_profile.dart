@@ -1,4 +1,4 @@
-// AI-assisted change: Plain profile model for personal details, notification choices and privacy choices, independent of Flutter.
+// AI-assisted change: Plain profile model for personal details, restaurant assignment, notification choices, and privacy choices.
 
 /// What a person has told the app about themselves and how they want to be
 /// treated. Privacy choices default to the most private option.
@@ -7,6 +7,7 @@ class UserProfile {
     this.name = '',
     this.phone = '',
     this.email = '',
+    this.restaurantId,
     this.notifyCodes = true,
     this.notifyActivity = true,
     this.notifyNearby = false,
@@ -15,6 +16,7 @@ class UserProfile {
   });
 
   final String name, phone, email;
+  final int? restaurantId;
   final bool notifyCodes, notifyActivity, notifyNearby;
 
   /// Sponsors: restaurants and guests never see the sponsor's name.
@@ -29,6 +31,7 @@ class UserProfile {
     String? name,
     String? phone,
     String? email,
+    int? restaurantId,
     bool? notifyCodes,
     bool? notifyActivity,
     bool? notifyNearby,
@@ -38,6 +41,7 @@ class UserProfile {
     name: name ?? this.name,
     phone: phone ?? this.phone,
     email: email ?? this.email,
+    restaurantId: restaurantId ?? this.restaurantId,
     notifyCodes: notifyCodes ?? this.notifyCodes,
     notifyActivity: notifyActivity ?? this.notifyActivity,
     notifyNearby: notifyNearby ?? this.notifyNearby,
@@ -45,10 +49,11 @@ class UserProfile {
     shareFirstName: shareFirstName ?? this.shareFirstName,
   );
 
-  Map<String, Object> toJson() => {
+  Map<String, Object?> toJson() => {
     'name': name,
     'phone': phone,
     'email': email,
+    if (restaurantId != null) 'restaurantId': restaurantId,
     'notifyCodes': notifyCodes,
     'notifyActivity': notifyActivity,
     'notifyNearby': notifyNearby,
@@ -66,6 +71,9 @@ class UserProfile {
       name: text('name', defaults.name),
       phone: text('phone', defaults.phone),
       email: text('email', defaults.email),
+      restaurantId: json['restaurantId'] is num
+          ? (json['restaurantId']! as num).toInt()
+          : null,
       notifyCodes: flag('notifyCodes', defaults.notifyCodes),
       notifyActivity: flag('notifyActivity', defaults.notifyActivity),
       notifyNearby: flag('notifyNearby', defaults.notifyNearby),

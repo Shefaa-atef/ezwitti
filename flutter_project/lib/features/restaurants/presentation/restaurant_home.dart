@@ -1,4 +1,4 @@
-// AI-assisted change: Gives restaurant staff a large stock figure, two thumb-sized action tiles, a link to menu management, a band of real session figures and recent activity.
+// AI-assisted change: Shows the signed-in restaurant's stock, actions, menu, activity totals, and recent history using its profile restaurant ID.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
@@ -6,6 +6,7 @@ import '../../../shared/widgets/app_widgets.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import '../../meal_sponsorships/domain/models/meal_code.dart';
 import '../../meal_sponsorships/providers/meal_flow_providers.dart';
+import '../../profile/providers/profile_providers.dart';
 import '../../menus/presentation/menus_page.dart';
 import 'restaurant_actions_page.dart';
 
@@ -14,9 +15,12 @@ class RestaurantHome extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(mealFlowProvider);
+    final restaurantId = ref.watch(profileProvider).restaurantId ?? 1;
     final s = l10n(context);
-    final r = ref.watch(restaurantRepositoryProvider).find(1);
-    final events = state.history.where((e) => e.restaurantId == 1).toList();
+    final r = ref.watch(restaurantRepositoryProvider).find(restaurantId);
+    final events = state.history
+        .where((e) => e.restaurantId == restaurantId)
+        .toList();
     final served = events
         .where((e) => e.purpose == CodePurpose.redemption)
         .fold<int>(0, (sum, e) => sum + e.quantity);
@@ -52,7 +56,7 @@ class RestaurantHome extends ConsumerWidget {
                       style: const TextStyle(color: AppColors.muted),
                     ),
                     TweenAnimationBuilder<double>(
-                      tween: Tween(end: state.inventory[1]!.toDouble()),
+                      tween: Tween(end: (state.inventory[restaurantId] ?? 0).toDouble()),
                       duration: AppMotion.of(context, AppMotion.slow),
                       curve: Curves.easeOutCubic,
                       builder: (context, value, _) => Text(
@@ -124,7 +128,7 @@ class RestaurantHome extends ConsumerWidget {
           child: Pressable(
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => const MenusPage()),
+                    MaterialPageRoute(builder: (_) => MenusPage(restaurantId: restaurantId)),
             ),
             child: Surface(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),

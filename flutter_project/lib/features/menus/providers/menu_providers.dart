@@ -5,10 +5,7 @@ import '../../../app/backend/app_backend.dart';
 import '../data/menu_repository.dart';
 import '../domain/models/menu.dart';
 
-// TODO(restaurant onboarding): every restaurant account works for restaurant
-// 1, as on the other restaurant screens. Read `restaurantId` from the
-// profile once staff are linked to their own restaurant.
-const managedRestaurantId = 1;
+// Restaurant screens pass the signed-in profile's restaurant ID explicitly.
 
 // Failures are shown with a retry button, so Riverpod should not retry on
 // its own in the background.

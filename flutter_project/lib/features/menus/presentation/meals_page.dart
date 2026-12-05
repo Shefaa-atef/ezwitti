@@ -9,7 +9,7 @@ import 'meal_form_page.dart';
 import 'menu_widgets.dart';
 
 class MealsPage extends ConsumerWidget {
-  const MealsPage({super.key, this.restaurantId = managedRestaurantId});
+  const MealsPage({super.key, required this.restaurantId});
   final int restaurantId;
 
   @override

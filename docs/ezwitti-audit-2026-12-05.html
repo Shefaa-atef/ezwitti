@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<!-- AI-assisted change: Generated a printable, severity-grouped audit of the Ezwitti Flutter app, Express/Supabase backend, migrations, tests and docs for 5 December 2026. Read-only review; no source files were modified. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ezwitti Project Audit — 5 December 2026</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    font-family: "Segoe UI", "Tahoma", "Arial", sans-serif;
+    font-size: 10.2pt;
+    line-height: 1.45;
+    color: #1c1d1a;
+    margin: 0;
+  }
+  h1 {
+    font-size: 23pt;
+    line-height: 1.15;
+    color: #3f4d27;
+    margin: 0 0 4px 0;
+    letter-spacing: -0.3px;
+  }
+  .subtitle { font-size: 11.5pt; color: #5c6154; margin-bottom: 4px; }
+  .meta { font-size: 8.8pt; color: #777b70; margin-bottom: 18px; }
+  h2 {
+    font-size: 15pt;
+    color: #3f4d27;
+    border-bottom: 2px solid #c9cfb7;
+    padding-bottom: 4px;
+    margin: 24px 0 10px 0;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 11.4pt;
+    margin: 17px 0 6px 0;
+    page-break-after: avoid;
+  }
+  h3.crit { color: #8c1f1f; }
+  h3.high { color: #9a4b12; }
+  h3.med  { color: #6b5a12; }
+  h3.low  { color: #3d5a6b; }
+  p { margin: 0 0 8px 0; }
+  ul, ol { margin: 4px 0 10px 0; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  code {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 8.7pt;
+    background: #f1f2ec;
+    border: 1px solid #e1e3d9;
+    border-radius: 3px;
+    padding: 0 3px;
+    color: #2f3a1d;
+    word-break: break-word;
+  }
+  pre {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 8.5pt;
+    background: #f1f2ec;
+    border: 1px solid #e1e3d9;
+    border-radius: 4px;
+    padding: 8px 10px;
+    white-space: pre-wrap;
+    page-break-inside: avoid;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 6px 0 14px 0;
+    font-size: 9pt;
+    page-break-inside: auto;
+  }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+  th {
+    background: #3f4d27;
+    color: #fff;
+    text-align: left;
+    padding: 6px 7px;
+    font-weight: 600;
+    font-size: 8.7pt;
+  }
+  td {
+    border: 1px solid #d9dccd;
+    padding: 5px 7px;
+    vertical-align: top;
+  }
+  tbody tr:nth-child(even) td { background: #f7f8f3; }
+  .badge {
+    display: inline-block;
+    font-size: 8.3pt;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+    color: #fff;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  .b-crit { background: #9b2222; }
+  .b-high { background: #b05a1b; }
+  .b-med  { background: #8a7419; }
+  .b-low  { background: #42677d; }
+  .callout {
+    border-left: 4px solid #8a7419;
+    background: #fbf8ea;
+    padding: 8px 12px;
+    margin: 10px 0 14px 0;
+    page-break-inside: avoid;
+  }
+  .callout.good { border-left-color: #3f6b3a; background: #f0f6ee; }
+  .callout.bad  { border-left-color: #9b2222; background: #fbefef; }
+  .toc {
+    columns: 2;
+    column-gap: 28px;
+    font-size: 9.4pt;
+    margin: 10px 0 18px 0;
+  }
+  .toc a { color: #3f4d27; text-decoration: none; display: block; padding: 2px 0; }
+  .toc a:hover { text-decoration: underline; }
+  .small { font-size: 8.6pt; color: #686c61; }
+  .pagebreak { page-break-before: always; }
+  .nobreak { page-break-inside: avoid; }
+  hr { border: none; border-top: 1px solid #d9dccd; margin: 18px 0; }
+</style>
+</head>
+<body>
+
+<h1>Ezwitti Project Audit</h1>
+<div class="subtitle">Front end, back end, database, pages and documentation</div>
+<div class="meta">Audit date: 5 December 2026 &nbsp;·&nbsp; Repository: ezwiti-github/ezwitti &nbsp;·&nbsp; Read-only review; no source files changed</div>
+
+<div class="callout">
+  <strong>Verdict.</strong> The on-device demo is healthy: <code>flutter analyze</code> is clean and 49 of 50 Flutter tests pass.
+  Live mode is not usable yet. Four blockers: there is <strong>no seed data</strong>, authenticated users are
+  <strong>denied writes to <code>meals</code></strong>, the menus router's auth middleware
+  <strong>intercepts every later <code>/api</code> route</strong>, including the AI assistant, and a
+  <strong>phone build cannot reach the API</strong> as configured (no Android <code>INTERNET</code> in release,
+  no cleartext/ATS allowance). The documentation is significantly out of date.
+</div>
+
+<div class="toc">
+  <a href="#results">1. Verified results</a>
+  <a href="#critical">2. Critical issues</a>
+  <a href="#high">3. High-severity issues</a>
+  <a href="#medium">4. Medium-severity issues</a>
+  <a href="#low">5. Low-severity issues</a>
+  <a href="#endpoints">6. Backend endpoint inventory</a>
+  <a href="#screens">7. Flutter screen inventory</a>
+  <a href="#missing">8. Missing pieces and TODOs</a>
+  <a href="#solid">9. What looks solid</a>
+  <a href="#order">10. Suggested fix order</a>
+</div>
+
+<h2 id="results">1. Verified results</h2>
+
+<table>
+  <thead><tr><th style="width:34%">Check</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td><code>flutter analyze</code></td><td><strong>No issues found</strong></td></tr>
+    <tr><td><code>flutter test</code></td><td><strong>49 passed, 1 failed</strong></td></tr>
+    <tr><td><code>npm test</code> / <code>node --test</code></td><td><strong>36 tests: 23 passed, 13 failed</strong></td></tr>
+    <tr><td><code>flutter pub get</code></td><td>Succeeded, but updated 7 locked dependencies (reverted afterwards)</td></tr>
+  </tbody>
+</table>
+
+<p><strong>Backend failures.</strong></p>
+<ul>
+  <li><code>test/database.test.js</code> — <strong>10 failures</strong> (lines 34, 67, 74, 92, 103, 114, 122, 134, 150, 187), all caused by missing seed data (<code>profiles_restaurant_id_fkey</code>, empty <code>restaurants</code>).</li>
+  <li><code>test/api.test.js:34</code> — unknown route returns <strong>503</strong> instead of 404.</li>
+  <li><code>hackathon/test/assistant.test.js:160,171</code> — both return <strong>503 notConfigured</strong> instead of answering.</li>
+</ul>
+
+<p><strong>Flutter failure.</strong></p>
+<ul>
+  <li><code>test/native_flow_widget_test.dart:314</code> — <code>CheckboxListTile</code> inside a coloured <code>DecoratedBox</code> triggers a Flutter framework error.</li>
+</ul>
+
+<h2 id="critical">2. Critical issues</h2>
+
+<h3 class="crit"><span class="badge b-crit">CRITICAL</span>C1. <code>0004_seed.sql</code> is not seed data — it is a copy of <code>0003_functions.sql</code></h3>
+<ul>
+  <li><code>backend_&amp;_ai/supabase/migrations/0004_seed.sql</code> is byte-for-byte the same kind of content as <code>0003_functions.sql</code> (same header, same functions, same grants). Both files have SHA-256 <code>F9FD1EF82CA790C15CE2CA0A12346C2751EAAE7F21AF498F826DD51F82F92F5C</code>.</li>
+  <li>No migration contains <code>INSERT INTO public.restaurants / meals / inventory</code>. I verified <code>select count(*) from public.restaurants</code> on the project's own PGlite harness: <strong>0</strong>.</li>
+  <li>Consequences:
+    <ul>
+      <li>Live mode starts with an empty catalog. Guests and sponsors have nothing to choose.</li>
+      <li><code>upsert_my_profile</code> hardcodes <code>demo_restaurant := 1</code> (<code>0003_functions.sql:178-181,192,201-203</code>). With no restaurant 1, <strong>restaurant sign-up fails</strong> on <code>profiles_restaurant_id_fkey</code> and returns a generic <code>502 databaseError</code> (<code>src/errors.js:52-55</code>).</li>
+      <li>Restaurant screens call <code>find(1)</code> and <code>inventory[1]!</code> (<code>restaurant_repository.dart:8</code>, <code>restaurant_home.dart:18,55</code>), so they throw if the catalog is empty.</li>
+      <li>This is the root cause of the 10 failing database tests.</li>
+    </ul>
+  </li>
+  <li>Docs contradict this: <code>README.md:45,58</code>, <code>backend_&amp;_ai/README.md:11,83,88</code>, <code>docs/project-status.md:115</code>.</li>
+</ul>
+
+<h3 class="crit"><span class="badge b-crit">CRITICAL</span>C2. <code>meals</code> writes are revoked, so meal create/edit/delete always fails</h3>
+<ul>
+  <li><code>0002_policies.sql:41-44</code> revokes <code>insert, update, delete</code> on <code>public.meals</code> from <code>anon, authenticated</code>.</li>
+  <li><code>0005_restaurant_menus.sql:136-182</code> adds RLS policies (<code>meals_insert_owner</code>, <code>meals_update_owner</code>, <code>meals_delete_owner</code>) but <strong>never re-grants the privileges</strong>. RLS cannot override a missing table privilege.</li>
+  <li>I verified with <code>has_table_privilege</code> and a real insert:
+    <ul>
+      <li><code>authenticated</code> can <code>SELECT</code> meals.</li>
+      <li><code>INSERT/UPDATE/DELETE</code> = <code>false</code>.</li>
+      <li>Insert attempts fail with <code>permission denied for table meals</code>.</li>
+    </ul>
+  </li>
+  <li>Affected endpoints:
+    <ul>
+      <li><code>POST /api/restaurants/:id/meals</code> → <code>createMeal</code> (<code>menus/service.js:247-268</code>)</li>
+      <li><code>PUT /api/meals/:id</code> → <code>updateMeal</code> (<code>menus/service.js:196-232</code>)</li>
+      <li><code>DELETE /api/meals/:id</code> → <code>deleteMeal</code> (<code>menus/service.js:234-245</code>)</li>
+    </ul>
+  </li>
+  <li>Result: in live mode, restaurant staff can create menus but <strong>cannot create, edit or delete meals</strong>. The new meal-management UI is half-broken.</li>
+</ul>
+
+<h3 class="crit"><span class="badge b-crit">CRITICAL</span>C3. The menus router applies <code>requireAuth</code> to every <code>/api</code> route</h3>
+<ul>
+  <li><code>src/modules/menus/routes.js:22</code> calls <code>router.use(requireAuth)</code> with no path.</li>
+  <li>The router is mounted at <code>/api</code> (<code>src/app.js:28,34</code>), so that middleware runs for <strong>every</strong> request that reaches it, even when no menu route matches.</li>
+  <li>Effects:
+    <ul>
+      <li><code>GET /api/nothing-here</code> returns <strong>503 notConfigured</strong> (or 401 when configured) instead of 404 — <code>test/api.test.js:34</code> fails.</li>
+      <li><code>/api/assistant/chat</code> is mounted <em>after</em> the default routers (<code>app.js:25-35</code>, <code>hackathon/src/server.js:11</code>). The assistant tests inject their own auth, but the request is stopped earlier by the menus router's <code>requireAuth</code>, producing <code>503 notConfigured</code> — both assistant tests fail.</li>
+      <li>Later routers (<code>/meal-codes</code>, <code>/sponsorships</code>, <code>/history</code>) are authenticated <strong>twice</strong>, causing duplicate Supabase <code>getUser</code> calls per request.</li>
+    </ul>
+  </li>
+  <li>This is a cross-module conflict between the new menus feature and the rest of the API, not just a test problem.</li>
+</ul>
+
+<h2 id="high">3. High-severity issues</h2>
+
+<h3 class="high"><span class="badge b-high">HIGH</span>H1. Menu/meal authorization is entirely delegated to RLS, with one unscoped endpoint</h3>
+<ul>
+  <li>Every menus route only calls <code>requireAuth</code> (<code>menus/routes.js:22</code>); there is no role or ownership check in the API.</li>
+  <li><code>PUT /api/meals/:mealId</code> and <code>DELETE /api/meals/:mealId</code> have no <code>restaurantId</code> in the route or service query (<code>routes.js:86-107</code>, <code>service.js:196-245</code>). Ownership depends only on the RLS policy on <code>meals</code>.</li>
+  <li>I tested the RLS directly:
+    <ul>
+      <li>Owner can create/update/delete a menu for restaurant 1 — <strong>allowed</strong>.</li>
+      <li>Owner cannot create a menu for restaurant 2 — <strong>blocked</strong>.</li>
+      <li>Sponsor cannot create a menu — <strong>blocked</strong>.</li>
+    </ul>
+  </li>
+  <li>So it is not currently exploitable, but it is a defence-in-depth gap: any missing or incorrect policy becomes a cross-tenant write. The project's established pattern is role-checked <code>SECURITY DEFINER</code> functions, not direct table writes.</li>
+</ul>
+
+<h3 class="high"><span class="badge b-high">HIGH</span>H2. Any user can make themselves a restaurant account</h3>
+<ul>
+  <li><code>upsert_my_profile</code> accepts any role and assigns <code>restaurant_id = 1</code> for restaurant accounts (<code>0003_functions.sql:186-208</code>).</li>
+  <li>The app exposes account-type switching (<code>docs/project-status.md:56</code>).</li>
+  <li>A guest or sponsor can therefore become a restaurant, then call restaurant-only functions (<code>confirm_sponsorship</code>, <code>redeem_guest_code</code>) for branch 1, or manage its menus.</li>
+  <li>This is documented as a demo shortcut (<code>TODO(restaurant onboarding)</code>), but it is a real authorization hole for any deployment.</li>
+</ul>
+
+<h3 class="high"><span class="badge b-high">HIGH</span>H3. Docs and reality disagree on migrations, seed and tests</h3>
+<table>
+  <thead><tr><th style="width:46%">Documentation claim</th><th>Reality</th></tr></thead>
+  <tbody>
+    <tr><td>Four migrations <code>0001…0004</code> (<code>README.md:45</code>, <code>backend_&amp;_ai/README.md:11</code>)</td><td>Five exist; <code>0005_restaurant_menus.sql</code> is required for menus and is undocumented.</td></tr>
+    <tr><td><code>0004_seed</code> contains four sample restaurants (<code>README.md:45,58</code>, <code>docs/project-status.md:115</code>)</td><td><code>0004</code> is a copy of <code>0003</code>; there are zero restaurants.</td></tr>
+    <tr><td>Plan a new <code>0005_real_branches.sql</code> (<code>docs/project-status.md:116</code>)</td><td>That number is already taken by <code>0005_restaurant_menus.sql</code>.</td></tr>
+    <tr><td>“Nobody writes tables directly” (<code>backend_&amp;_ai/README.md:37</code>, <code>docs/project-status.md:64</code>)</td><td>Menus/meals module writes tables directly (<code>menus/service.js:66-267</code>).</td></tr>
+    <tr><td>“36 tests … all passing” (<code>docs/project-status.md:94</code>, <code>backend_&amp;_ai/README.md:23</code>)</td><td>23 pass, 13 fail.</td></tr>
+    <tr><td>“34 Flutter tests” (<code>docs/project-status.md:85</code>)</td><td>50 tests exist; 49 pass, 1 fails.</td></tr>
+    <tr><td>Database “built and tested” (<code>docs/project-status.md:18</code>)</td><td>Never run against real Supabase; seed and privilege bugs above.</td></tr>
+    <tr><td>API table lists all endpoints (<code>backend_&amp;_ai/README.md:49-62</code>)</td><td>Omits all 10 menus/meal endpoints.</td></tr>
+  </tbody>
+</table>
+
+<h3 class="high"><span class="badge b-high">HIGH</span>H4. No endpoint to list a restaurant's meals; Flutter works around it</h3>
+<ul>
+  <li>Backend exposes create/update/delete meal and attach/detach, but <strong>no</strong> <code>GET /api/restaurants/:id/meals</code> and no <code>GET /api/meals/:id</code> (<code>menus/routes.js:66-123</code>).</li>
+  <li>The Flutter client acknowledges this: <code>menu_repository.dart:93-97</code> (<code>TODO(backend)</code>). It reconstructs the meal list by fetching every menu and its meals, plus meals created in the current session. A meal that is on no menu <strong>disappears after restart</strong> (<code>menu_repository.dart:100-112</code>).</li>
+  <li>The guest catalog returns meals by <strong>slug</strong> (<code>restaurants/service.js:26-34</code>), while management screens use numeric <code>meals.id</code>. That is two different meal-identity contracts in one app.</li>
+</ul>
+
+<h3 class="high"><span class="badge b-high">HIGH</span>H5. Menu management is not connected to the guest-facing catalog</h3>
+<ul>
+  <li>Guest restaurants get <strong>all</strong> meals from <code>meals</code> via <code>toRestaurantResponse</code> (<code>restaurants/service.js:26-34</code>). It does not consider <code>menu_meals</code> or <code>menus.is_active</code>.</li>
+  <li>Therefore:
+    <ul>
+      <li>Hiding a menu (<code>is_active = false</code>) has no effect on what guests see.</li>
+      <li>Removing a meal from a menu does not remove it from the guest catalog.</li>
+      <li>Creating a menu and adding meals is only organisational; the only guest-visible change is creating or deleting a meal row.</li>
+    </ul>
+  </li>
+  <li><code>refreshMenus</code> reloads the catalog (<code>menu_providers.dart:39-48</code>), so new meals do appear — but menu visibility and grouping do not.</li>
+</ul>
+
+<h3 class="high"><span class="badge b-high">HIGH</span>H6. The new menu feature has no tests</h3>
+<ul>
+  <li>No test references <code>menus</code>, <code>createMenu</code>, <code>updateMeal</code> or migration <code>0005</code> in <code>backend_&amp;_ai/test/</code>.</li>
+  <li>RLS policies, the <code>menu_meals</code> ownership policy and the meal-activity trigger are untested.</li>
+  <li>Together with the failing database suite, this is why the privilege conflict in C2 was not caught.</li>
+</ul>
+
+<h3 class="high"><span class="badge b-high">HIGH</span>H7. A phone build cannot reach the API as documented</h3>
+<ul>
+  <li>The main Android manifest has no <code>INTERNET</code> permission (<code>android/app/src/main/AndroidManifest.xml:1-5</code>); it exists only in the debug and profile overlays (<code>android/app/src/debug/AndroidManifest.xml:6</code>, <code>android/app/src/profile/AndroidManifest.xml:6</code>). A release APK therefore has no network access.</li>
+  <li>No cleartext-HTTP allowance is configured anywhere: there is no <code>usesCleartextTraffic</code>, no <code>networkSecurityConfig</code>, and no iOS <code>NSAppTransportSecurity</code> exception. The example config and default base URL are <code>http://localhost:3000</code> / <code>http://10.0.2.2:3000</code> (<code>config/dart_defines.example.json:2</code>, <code>app_config.dart:18-21</code>), which Android blocks by default for modern target SDKs and iOS ATS blocks too.</li>
+  <li>Result: the documented live setup is unlikely to work on an Android emulator, Android device or iOS device without an HTTPS API or explicit platform exceptions.</li>
+</ul>
+
+<h2 id="medium">4. Medium-severity issues</h2>
+
+<ol>
+  <li><strong>Duplicate “add meal to menu” returns 502.</strong> <code>addMealToMenu</code> inserts blindly (<code>menus/service.js:162-167</code>); a duplicate primary key becomes <code>502 databaseError</code> via <code>errors.js:52-55</code>. The Flutter client expects <code>409 alreadyOnMenu</code> (<code>menu_repository.dart:279</code>, <code>app_widgets.dart:510</code>), so that mapping never fires.</li>
+  <li><strong>Meal-activity trigger blocks ordinary edits.</strong> <code>0005_restaurant_menus.sql:185-218</code> raises <code>meal_has_sponsorship_or_redemption</code> on <strong>any</strong> <code>UPDATE</code> or <code>DELETE</code> once the meal has an event or an active code. Changing a description or toggling availability after a meal has been sponsored always fails with <code>409 mealHasActivity</code>. It may be intended for deletion, but it makes editing history-bearing meals impossible.</li>
+  <li><strong><code>createMenu</code> ignores <code>is_active</code>.</strong> <code>menus/service.js:54-78</code> never reads <code>body.is_active</code>. Flutter compensates with an extra <code>PUT</code> (<code>menu_repository.dart:60-68</code>), so hiding a new menu costs two round trips and can leave it visible briefly.</li>
+  <li><strong>No rate limiting on business endpoints.</strong> Only the assistant is limited (<code>hackathon/.../routes.js:16-18</code>). Code issuance, redemption, sponsorship confirmation and account deletion are unlimited. CORS is fully open (<code>app.js:18</code>). JSON body limit is 32&nbsp;KB (<code>app.js:19</code>).</li>
+  <li><strong>Clock skew in active-code lookup.</strong> <code>activeGuestCode</code> compares expiry using the Node server clock (<code>meal_redemptions/service.js:33</code>), while the database functions use <code>now()</code>. A skewed app server can hide or resurrect codes.</li>
+  <li><strong>Two response conventions.</strong> Core services return camelCase app-shaped JSON (<code>accounts/service.js</code>, <code>restaurants/service.js</code>, <code>qr_codes/short_code.js</code>); the menus module returns raw snake_case rows (<code>menus/service.js</code>). Flutter's <code>Menu</code> models deliberately expect snake_case, so this works, but it is an internal split that will confuse future clients.</li>
+  <li><strong>Inconsistent optional-field semantics.</strong> <code>createMenu</code> turns empty descriptions into <code>null</code> (<code>menus/service.js:60-63</code>), <code>updateMenu</code> turns them into <code>''</code> (<code>service.js:93-99</code>), and <code>createMeal</code> requires descriptions/image while <code>updateMeal</code> does not (<code>service.js:255-257</code> vs <code>201-211</code>).</li>
+  <li><strong><code>0005</code> depends on Supabase default grants.</strong> It creates <code>menus</code>/<code>menu_meals</code> and RLS policies but adds no explicit grants or revokes. On default Supabase this works; on a restricted Postgres it silently breaks, the same class of bug as C2.</li>
+  <li><strong>No uniqueness on menu names.</strong> <code>menus</code> has no unique <code>(restaurant_id, name_*)</code> (<code>0005:5-16</code>), so duplicate menus are allowed with no warning.</li>
+  <li><strong>Loose route-param parsing.</strong> <code>Number(request.params.id)</code> accepts <code>1e2</code>/<code>01</code> before the integer check (<code>restaurants/routes.js:16</code>, <code>menus/routes.js:25-43</code>).</li>
+  <li><strong><code>menus.updated_at</code> is never updated.</strong> The column exists (<code>0005:15</code>) but <code>updateMenu</code> does not set it and no trigger maintains it.</li>
+  <li><strong>History can crash on valid server history.</strong> <code>HistoryPage</code> calls <code>repository.find(event.restaurantId)</code> (<code>history_page.dart:41</code>) and <code>r.meals.firstWhere(...)</code> (<code>history_page.dart:78-79</code>); both are unguarded (<code>restaurant_repository.dart:8</code>). Server history is cumulative while <code>/api/restaurants</code> returns only the current catalog, so a deleted meal or a restaurant missing from the catalog throws a <code>StateError</code> instead of rendering the row.</li>
+  <li><strong>Session restore swallows every failure.</strong> <code>sessionRestoreProvider</code> catches all errors and returns <code>false</code> (<code>home_shell.dart:23-30</code>). A signed-in user whose <code>/api/me</code> call fails for a non-auth reason is silently shown onboarding, with no error and no retry.</li>
+  <li><strong>Inventory map is read with <code>!</code> in many screens.</strong> Eleven unguarded lookups: <code>guest_home.dart:22,105</code>, <code>sponsor_home.dart:22,25,136</code>, <code>discovery_page.dart:175,634</code>, <code>restaurant_home.dart:55</code>, <code>profile_page.dart:79</code> (plus <code>meal_flow_vm.dart:222,245</code>). A partial catalog or stale state crashes them; <code>restaurant_page.dart:59</code> uses the safer <code>?? 0</code>.</li>
+  <li><strong>Catalog JSON is parsed with hard casts.</strong> <code>ApiRestaurantRepository.replace</code> does <code>(item['id'] as num)</code> and <code>(item['available'] as num?)</code> (<code>restaurant_repository.dart:27-33</code>); a string id, a null id or a missing field throws during refresh. <code>Meal.fromJson</code> requires a string <code>id</code> (<code>restaurant.dart:33-41</code>).</li>
+  <li><strong>Sign-in can overwrite an existing account's role.</strong> If <code>/api/me</code> returns a different role than the one picked in onboarding, <code>signIn</code> writes the onboarding role back (<code>remote_backend.dart:83-91</code>). An existing sponsor who taps “guest” becomes a guest on the server, with no confirmation.</li>
+</ol>
+
+<h2 id="low">5. Low-severity issues</h2>
+
+<ol>
+  <li><strong>Failing Flutter test / debug assertion.</strong> <code>Surface</code> (a coloured <code>DecoratedBox</code>) wraps <code>CheckboxListTile</code> (<code>restaurant_actions_page.dart:71-83</code>). Flutter reports “ListTile background color or ink splashes may be invisible”, failing <code>native_flow_widget_test.dart:314</code>. Wrap the tile in <code>Material(type: MaterialType.transparency)</code> or replace <code>Surface</code> with <code>Material</code>.</li>
+  <li><strong>Docs mojibake.</strong> Garbled arrows and quotes in <code>README.md</code> and <code>backend_&amp;_ai/README.md</code>.</li>
+  <li><strong>README endpoint and code-map omissions.</strong> Menus module absent from the API table and the code map (<code>backend_&amp;_ai/README.md:49-62,82</code>).</li>
+  <li><strong>Redundant validation.</strong> Some fields validated in both route and service (<code>menus/routes.js:69-74</code> and <code>service.js:138</code>).</li>
+  <li><strong><code>getOwnCode</code> returns used/expired codes intentionally</strong> (<code>meal_redemptions/service.js:46-57</code>). Fine, but the behaviour is undocumented.</li>
+  <li><strong>Toolchain docs stale.</strong> <code>docs/project-status.md:33</code> says Dart 3.11/Flutter 3.41; the machine runs Dart 3.13.5/Flutter 3.47.7.</li>
+  <li><strong>Version string is duplicated by hand.</strong> <code>appVersion = '0.1.0'</code> (<code>profile_page.dart:22-23</code>) omits the build number in <code>pubspec.yaml:5</code> (<code>0.1.0+1</code>) and will drift on the next bump.</li>
+  <li><strong>On-device <code>checkUsed</code> is a stub.</strong> <code>LocalBackend.checkUsed</code> always returns <code>null</code> (<code>local_backend.dart:91-92</code>). Benign today because polling only runs in live mode (<code>meal_code_page.dart:49-53</code>), but the backend contract is only half implemented locally.</li>
+</ol>
+
+<h2 id="endpoints">6. Backend endpoint inventory</h2>
+
+<p class="small">All <code>/api</code> routes require <code>Authorization: Bearer &lt;Supabase access token&gt;</code> except <code>/health</code>.</p>
+
+<table>
+  <thead><tr><th style="width:38%">Method and path</th><th style="width:22%">Who can use it</th><th>Implementation notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /health</code></td><td>anyone</td><td>Inline (<code>app.js:21-23</code>)</td></tr>
+    <tr><td><code>GET /api/me</code></td><td>signed-in</td><td><code>accounts/service.js:71-73</code></td></tr>
+    <tr><td><code>PUT /api/me</code></td><td>signed-in</td><td>Creates/updates profile; allows role change (<code>0003:162-213</code>)</td></tr>
+    <tr><td><code>DELETE /api/me</code></td><td>signed-in</td><td>Admin client deletes auth user (<code>accounts/routes.js:19-22</code>)</td></tr>
+    <tr><td><code>GET /api/restaurants</code></td><td>signed-in</td><td>Catalog + stock + meals by slug (<code>restaurants/service.js:38-41</code>)</td></tr>
+    <tr><td><code>GET /api/restaurants/:id</code></td><td>signed-in</td><td><code>restaurants/service.js:43-49</code></td></tr>
+    <tr><td><code>GET /api/restaurants/:id/menus</code></td><td>signed-in</td><td>Lists menus; no role check (<code>menus/routes.js:24-32</code>)</td></tr>
+    <tr><td><code>GET /api/restaurants/:id/menus/:menuId</code></td><td>signed-in</td><td>Menu with meals (<code>menus/service.js:29-52</code>)</td></tr>
+    <tr><td><code>POST /api/restaurants/:id/menus</code></td><td>signed-in + RLS owner</td><td>Direct insert (<code>menus/service.js:54-78</code>)</td></tr>
+    <tr><td><code>PUT /api/restaurants/:id/menus/:menuId</code></td><td>signed-in + RLS owner</td><td>Direct update (<code>menus/service.js:80-121</code>)</td></tr>
+    <tr><td><code>DELETE /api/restaurants/:id/menus/:menuId</code></td><td>signed-in + RLS owner</td><td>Direct delete (<code>menus/service.js:123-135</code>)</td></tr>
+    <tr><td><code>POST /api/restaurants/:id/menus/:menuId/meals</code></td><td>signed-in + RLS owner</td><td>Link; duplicate → 502 (<code>menus/service.js:137-169</code>)</td></tr>
+    <tr><td><code>DELETE /api/restaurants/:id/menus/:menuId/meals/:mealId</code></td><td>signed-in + RLS owner</td><td>Unlink (<code>menus/service.js:171-194</code>)</td></tr>
+    <tr><td><code>PUT /api/meals/:mealId</code></td><td>signed-in + RLS owner</td><td><strong>Broken by C2</strong></td></tr>
+    <tr><td><code>DELETE /api/meals/:mealId</code></td><td>signed-in + RLS owner</td><td><strong>Broken by C2</strong></td></tr>
+    <tr><td><code>POST /api/restaurants/:id/meals</code></td><td>signed-in + RLS owner</td><td><strong>Broken by C2</strong></td></tr>
+    <tr><td><code>POST /api/meal-codes</code></td><td>guest</td><td>Calls <code>issue_guest_code</code> (role checked in DB)</td></tr>
+    <tr><td><code>GET /api/meal-codes/active</code></td><td>guest</td><td>Own active code</td></tr>
+    <tr><td><code>GET /api/meal-codes/:id</code></td><td>issuer</td><td>Own code; visible after use</td></tr>
+    <tr><td><code>POST /api/redemptions</code></td><td>restaurant</td><td>Calls <code>redeem_guest_code</code></td></tr>
+    <tr><td><code>POST /api/sponsorships/confirmations</code></td><td>restaurant</td><td>Calls <code>confirm_sponsorship</code></td></tr>
+    <tr><td><code>POST /api/sponsorships/complete</code></td><td>sponsor</td><td>Calls <code>complete_sponsorship</code></td></tr>
+    <tr><td><code>GET /api/history</code></td><td>signed-in</td><td>RLS-filtered, latest 100</td></tr>
+    <tr><td><code>POST /api/assistant/chat</code></td><td>signed-in (hackathon build)</td><td>10/min; intercepted by C3</td></tr>
+  </tbody>
+</table>
+
+<h2 id="screens" class="pagebreak">7. Flutter screen inventory</h2>
+
+<h3>Onboarding and account</h3>
+<table>
+  <thead><tr><th style="width:34%">Screen / file</th><th style="width:38%">Purpose</th><th>Backend dependency</th></tr></thead>
+  <tbody>
+    <tr><td><code>welcome_page.dart</code></td><td>Onboarding, role picker</td><td>none</td></tr>
+    <tr><td><code>auth_page.dart</code></td><td>Sign-up / login / reset</td><td>Supabase Auth + <code>PUT /api/me</code></td></tr>
+    <tr><td><code>profile_page.dart</code></td><td>Account hub</td><td><code>GET /api/me</code></td></tr>
+    <tr><td><code>personal_info_page.dart</code></td><td>Edit name / phone</td><td><code>PUT /api/me</code></td></tr>
+    <tr><td><code>notifications_page.dart</code></td><td>Notification preferences</td><td><code>PUT /api/me</code></td></tr>
+    <tr><td><code>privacy_page.dart</code></td><td>Privacy preferences / anonymity</td><td><code>PUT /api/me</code></td></tr>
+    <tr><td><code>help_pages.dart</code></td><td>FAQ / help / terms</td><td>local text</td></tr>
+    <tr><td><code>settings_widgets.dart</code></td><td>Shared settings rows</td><td>—</td></tr>
+  </tbody>
+</table>
+
+<h3>Sponsor (Azem)</h3>
+<table>
+  <thead><tr><th style="width:34%">Screen</th><th style="width:34%">Purpose</th><th>Backend dependency</th></tr></thead>
+  <tbody>
+    <tr><td><code>sponsor_home.dart</code></td><td>Balance / history / actions</td><td><code>GET /api/restaurants</code>, <code>/api/history</code></td></tr>
+    <tr><td><code>discovery_page.dart</code></td><td>Map + list of restaurants</td><td><code>GET /api/restaurants</code></td></tr>
+    <tr><td><code>restaurant_page.dart</code></td><td>Branch details, dish selection</td><td><code>GET /api/restaurants/:id</code></td></tr>
+    <tr><td><code>sponsorship_page.dart</code></td><td>Quantity + confirm + code</td><td><code>POST /api/sponsorships/complete</code></td></tr>
+    <tr><td><code>meal_code_page.dart</code></td><td>Show/scan code and receipt</td><td><code>/api/meal-codes/:id</code> poll</td></tr>
+    <tr><td><code>history_page.dart</code></td><td>Invitations / meals</td><td><code>GET /api/history</code></td></tr>
+  </tbody>
+</table>
+
+<h3>Guest (Mazoom)</h3>
+<table>
+  <thead><tr><th style="width:34%">Screen</th><th style="width:34%">Purpose</th><th>Backend dependency</th></tr></thead>
+  <tbody>
+    <tr><td><code>guest_home.dart</code></td><td>Allowance, code, nearby</td><td><code>/api/me</code>, <code>/api/restaurants</code>, <code>/api/meal-codes/active</code></td></tr>
+    <tr><td><code>discovery_page.dart</code></td><td>Choose branch</td><td><code>GET /api/restaurants</code></td></tr>
+    <tr><td><code>restaurant_page.dart</code></td><td>Dish selection</td><td><code>GET /api/restaurants/:id</code></td></tr>
+    <tr><td><code>meal_code_page.dart</code></td><td>Guest code + status</td><td><code>POST /api/meal-codes</code>, <code>/api/meal-codes/active</code></td></tr>
+    <tr><td><code>history_page.dart</code></td><td>Collected meals</td><td><code>GET /api/history</code></td></tr>
+  </tbody>
+</table>
+
+<h3>Restaurant</h3>
+<table>
+  <thead><tr><th style="width:34%">Screen</th><th style="width:34%">Purpose</th><th>Backend dependency</th></tr></thead>
+  <tbody>
+    <tr><td><code>restaurant_home.dart</code></td><td>Stock, actions, menu link</td><td><code>GET /api/restaurants</code>, <code>/api/history</code>; hardcodes id 1</td></tr>
+    <tr><td><code>restaurant_actions_page.dart</code></td><td>Scan guest code / confirm sponsorship</td><td><code>POST /api/redemptions</code>, <code>POST /api/sponsorships/confirmations</code></td></tr>
+    <tr><td><code>menus_page.dart</code></td><td>List / create menus</td><td>menus endpoints</td></tr>
+    <tr><td><code>menu_details_page.dart</code></td><td>Menu contents, add/remove meals</td><td>menus endpoints</td></tr>
+    <tr><td><code>menu_form_page.dart</code></td><td>Create/edit/delete menu</td><td>menus endpoints</td></tr>
+    <tr><td><code>meals_page.dart</code></td><td>Meal catalog</td><td><strong>No GET meals endpoint</strong></td></tr>
+    <tr><td><code>meal_form_page.dart</code></td><td>Create/edit/delete meal</td><td><strong>Broken by C2</strong></td></tr>
+    <tr><td><code>history_page.dart</code></td><td>Restaurant activity</td><td><code>GET /api/history</code></td></tr>
+  </tbody>
+</table>
+
+<h3>Hackathon-only</h3>
+<table>
+  <thead><tr><th style="width:46%">Screen</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>hackathon/lib/features/ai_assistant/presentation/assistant_page.dart</code></td><td>Chat UI; fetch from <code>/api/assistant/chat</code>, local FAQ fallback</td></tr>
+  </tbody>
+</table>
+
+<h2 id="missing">8. Missing pieces and TODOs</h2>
+<ul>
+  <li><strong>Real seed migration</strong> with the two real branches, meals, inventory and <code>currency</code> — currently absent. Planned as “0005_real_branches”, but that number is taken.</li>
+  <li><strong><code>currency</code> in the API</strong> — <code>toRestaurantResponse</code> omits it (<code>restaurants/service.js:9-35</code>); Flutter silently defaults every live branch to JOD (<code>restaurant.dart:96</code>).</li>
+  <li><strong>Meal catalog read API</strong> — <code>TODO(backend)</code> at <code>menu_repository.dart:93-97</code>.</li>
+  <li><strong>Camera scanning</strong> — <code>TODO(camera)</code> in <code>sponsorship_page.dart</code> and <code>restaurant_actions_page.dart</code>; live mode is typed-code only.</li>
+  <li><strong>Restaurant onboarding / admin tooling</strong> — <code>TODO(restaurant onboarding)</code> in <code>0003_functions.sql:178-181</code>; all staff map to restaurant 1.</li>
+  <li><strong>Photo upload</strong> — <code>TODO(backend)</code> in <code>meal_form_page.dart:15</code>; only bundled file names are stored.</li>
+  <li><strong>User location</strong> — distances use a fixed central-Amman point (<code>demo_restaurant_repository.dart</code>, <code>placeLine()</code>).</li>
+  <li><strong>Push notifications</strong> — preferences are stored but nothing sends notifications.</li>
+  <li><strong>Production hosting, CORS policy and rate limits</strong> — not done.</li>
+  <li><strong>Platform networking</strong> — Android release lacks <code>INTERNET</code>; no HTTPS, cleartext or ATS configuration, so live mode needs platform changes.</li>
+  <li><strong>No GET meals, no menu tests, no meal-activity tests.</strong></li>
+</ul>
+
+<h2 id="solid">9. What looks solid</h2>
+<div class="callout good">
+  <ul>
+    <li>Clear app shell and role-based navigation (<code>home_shell.dart</code>): four tabs per role, lazy tabs, reduced-motion handling, session restore.</li>
+    <li>Centralised error model and mapping (<code>errors.js</code>, <code>middleware/errors.js</code>); business-rule names match Flutter's <code>FlowError</code>.</li>
+    <li>Config fails soft: <code>/health</code> always works, other endpoints name missing settings.</li>
+    <li>Core meal flows use locked <code>SECURITY DEFINER</code> functions for one-time codes, allowance, stock and role checks (<code>0003_functions.sql</code>).</li>
+    <li>Short-code normalisation accepts QR payloads, spaces, dashes and any case (<code>qr_codes/short_code.js</code>).</li>
+    <li>History is RLS-scoped and capped at 100 rows.</li>
+    <li>Service-role key is used only for account deletion.</li>
+    <li>Menus and menu_meals RLS works for the tested cases: owner allowed, cross-restaurant and non-owner blocked.</li>
+    <li>Flutter code is analyser-clean; the on-device demo is fully test-covered apart from the one widget assertion.</li>
+    <li>The assistant is isolated to the hackathon directories, gated by auth and a 10/min limiter, with email/phone redaction and FAQ fallback.</li>
+  </ul>
+</div>
+
+<h2 id="order">10. Suggested fix order</h2>
+<ol>
+  <li><strong>Replace <code>0004_seed.sql</code> with real seed data</strong> (restaurants, meals, inventory, <code>currency</code>) and keep functions only in <code>0003</code>. Add automated checks for seed presence.</li>
+  <li><strong>Reconcile <code>0002</code> and <code>0005</code> privileges</strong>: grant <code>insert/update/delete</code> on <code>meals</code> to <code>authenticated</code>, or move meal mutations into role-checked <code>SECURITY DEFINER</code> functions.</li>
+  <li><strong>Scope menus auth middleware</strong> to menu paths (or mount the router under <code>/restaurants</code>), restoring 404s and the assistant route; remove double authentication.</li>
+  <li><strong>Fix device networking</strong>: add Android <code>INTERNET</code> to the main manifest and serve the API over HTTPS, or add a scoped cleartext/ATS exception for local development.</li>
+  <li><strong>Add role and ownership checks in the menus API</strong> and restaurant-scope <code>PUT/DELETE /api/meals/:mealId</code>.</li>
+  <li><strong>Update docs and migrations</strong>: five migration files, no seed claims, correct test counts, no future <code>0005</code> filename, add menus endpoints to the API table.</li>
+  <li><strong>Add the missing <code>GET /api/restaurants/:id/meals</code></strong> and use it in <code>ApiMenuRepository</code>.</li>
+  <li><strong>Decide how menus affect the guest catalog</strong> (filter by active menu, or explicitly document that menus are staff-only grouping).</li>
+  <li><strong>Fix the small contract bugs</strong>: <code>409 alreadyOnMenu</code>, <code>createMenu</code> honouring <code>is_active</code>, consistent description semantics, <code>updated_at</code>.</li>
+  <li><strong>Fix the Flutter ListTile assertion</strong> and add menus/RLS tests.</li>
+  <li>Then rerun <code>npm test</code> (expect 36/36) and <code>flutter test</code> (expect 50/50) before any live-mode demo.</li>
+</ol>
+
+<hr>
+<p class="small">Generated from a read-only audit of the Ezwitti repository on 5 December 2026.
+Commands run: <code>flutter pub get</code>, <code>flutter analyze</code>, <code>flutter test</code>, <code>npm ci</code>, <code>npm test</code>, plus targeted PGlite privilege and RLS checks.
+No source files were modified.</p>
+
+</body>
+</html>

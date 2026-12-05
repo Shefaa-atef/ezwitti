@@ -12,7 +12,7 @@ import 'menu_form_page.dart';
 import 'menu_widgets.dart';
 
 class MenusPage extends ConsumerWidget {
-  const MenusPage({super.key, this.restaurantId = managedRestaurantId});
+  const MenusPage({super.key, required this.restaurantId});
   final int restaurantId;
 
   @override

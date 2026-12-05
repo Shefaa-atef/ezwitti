@@ -1,4 +1,4 @@
-// AI-assisted change: Covers restaurant menu management: the on-device repository rules, the live API paths and JSON, and the screens from the menu list through creating a menu, editing its meals and creating a meal.
+// AI-assisted change: Covers restaurant menu management, including explicit branch IDs in repository and screen tests.
 import 'dart:convert';
 
 import 'package:ezwitti/core/theme/app_theme.dart';
@@ -295,7 +295,7 @@ void main() {
             locale: const Locale('en'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const MenusPage(),
+            home: const MenusPage(restaurantId: 1),
           ),
         ),
       );

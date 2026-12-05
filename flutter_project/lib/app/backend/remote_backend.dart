@@ -263,6 +263,7 @@ class RemoteBackend implements AppBackend {
       name: me['fullName'] as String? ?? '',
       phone: me['phone'] as String? ?? '',
       email: me['email'] as String? ?? _auth.currentUser?.email ?? '',
+      restaurantId: (me['restaurantId'] as num?)?.toInt(),
       notifyCodes: notifications['codes'] as bool? ?? true,
       notifyActivity: notifications['activity'] as bool? ?? true,
       notifyNearby: notifications['nearby'] as bool? ?? false,

@@ -1,4 +1,4 @@
-// AI-assisted change: Complete profile: a header tinted in the account's colour with a role badge, real figures for the role, account, privacy and support sections, account-type switching, log out and account deletion.
+// AI-assisted change: Complete profile with role-specific figures; restaurant figures follow the restaurant ID in the staff profile.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,12 +71,12 @@ class ProfilePage extends ConsumerWidget {
           number(
             context,
             redeemed
-                .where((e) => e.restaurantId == 1)
+                .where((e) => e.restaurantId == (profile.restaurantId ?? 1))
                 .fold<int>(0, (a, e) => a + e.quantity),
           ),
           s.statServed,
         ),
-        (number(context, state.inventory[1]!), s.restaurantBalance),
+        (number(context, state.inventory[profile.restaurantId ?? 1] ?? 0), s.restaurantBalance),
       ],
     };
     final contact = [

@@ -8,7 +8,7 @@ The full numbered guide, including the Flutter side and what each step switches 
 
 1. **Supabase project (free).** Create one at supabase.com. In Project Settings → API copy the URL, the publishable (anon) key and the secret (service_role) key.
 2. **`.env`.** Copy [.env.example](.env.example) to `.env` (git-ignored) and fill in `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`. Never commit real keys.
-3. **Database.** In Supabase → SQL Editor, run the files in [supabase/migrations](supabase/migrations) in order: `0001_schema`, `0002_policies`, `0003_functions`, `0004_seed` (or `npx supabase db push`).
+3. **Database.** In Supabase → SQL Editor, run every file in [supabase/migrations](supabase/migrations) in order, through `0006_meal_write_grants` (or `npx supabase db push`). The last migration also repairs projects that already applied the formerly empty `0004_seed`.
 4. **Demo sign-ups.** Authentication → Providers → Email → turn off "Confirm email".
 5. **Hackathon assistant only.** Create a free key at aistudio.google.com → Get API key, set `GEMINI_API_KEY` (and `GEMINI_MODEL` if your key cannot use the default `gemini-3.8-flash`), then run `npm install` once in `hackathon/`.
 
@@ -34,14 +34,14 @@ Invoke-RestMethod http://localhost:3000/health
 | `meal_codes` | six-character codes (no 0/O, 1/I), purpose, restaurant, dish, quantity, issuer, 5-minute expiry, use |
 | `meal_events` | history of sponsorships and collected meals |
 
-Row-level security lets users read only their own profile, codes and history (restaurant staff also see their restaurant's history). Nobody writes tables directly: every change goes through a `SECURITY DEFINER` function in `0003_functions.sql` that checks the caller's role, locks the rows and applies one transaction, so a code can never be used twice:
+Row-level security lets users read only their own profile, codes and history (restaurant staff also see their restaurant's history). Meal and menu writes are granted to authenticated users and row policies restrict them to the staff member's assigned restaurant. Other data mutations go through a `SECURITY DEFINER` function in `0003_functions.sql` that checks the caller's role, locks rows, and applies one transaction, so a code can never be used twice:
 
 - `issue_guest_code` — guest; checks restaurant open, dish available, stock, monthly allowance; a new code retires the previous one.
 - `confirm_sponsorship` — restaurant staff, after the money is received at the counter.
 - `complete_sponsorship` — sponsor scans or types the restaurant's code; stock rises.
 - `redeem_guest_code` — restaurant staff scan or type the guest's code; stock and allowance drop.
 
-Refusals use the app's `FlowError` names: `invalid`, `used`, `expired`, `wrongRestaurant`, `noInventory`, `noAllowance`, `mealUnavailable`, `paymentUnconfirmed`, `invalidQuantity`, `closed`, plus `forbidden` and `profileMissing`. For the demo every restaurant account works for Dar Ezwitti (id 1); see `TODO(restaurant onboarding)` in `0003_functions.sql`.
+Refusals use the app's `FlowError` names: `invalid`, `used`, `expired`, `wrongRestaurant`, `noInventory`, `noAllowance`, `mealUnavailable`, `paymentUnconfirmed`, `invalidQuantity`, `closed`, plus `forbidden` and `profileMissing`. Restaurant home, menu, and staff figures follow `restaurantId` from the signed-in profile. The demo profile function still assigns new restaurant accounts to Downtown (id 1); branch selection during restaurant onboarding remains a follow-up.
 
 ## API
 All `/api` routes need `Authorization: Bearer <Supabase access token>` from the app's signed-in user. Errors are `{ "error": "<code>", ... }`.
