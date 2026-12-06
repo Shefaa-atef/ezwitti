@@ -1,4 +1,4 @@
-// AI-assisted change: Onboarding with the four supplied illustrations over tinted discs, a black text panel with progress in each step's colour, gesture-driven parallax, and a draggable role sheet whose cards carry a coloured role badge and fill with that colour while pressed.
+// AI-assisted change: Preserves the onboarding pager when the viewport switches between phone and desktop layouts.
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -42,6 +42,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage>
     with SingleTickerProviderStateMixin {
   static const _images = BrandPhotos.onboarding;
   final _pages = PageController();
+  final _pagerKey = GlobalKey();
   final _sheetKey = GlobalKey();
   late final _sheet = AnimationController(
     vsync: this,
@@ -53,7 +54,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage>
 
   bool get _reduceMotion => MediaQuery.disableAnimationsOf(context);
   bool get _sheetOpen => _sheet.value > 0;
-  double get _page => _pages.hasClients && _pages.position.haveDimensions
+  double get _page => _pages.positions.length == 1 && _pages.position.haveDimensions
       ? _pages.page ?? _step.toDouble()
       : _step.toDouble();
 
@@ -181,6 +182,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage>
                 final wide = viewport.maxWidth >= 820;
                 final compact = viewport.maxHeight < 700;
                 final art = _IllustrationPager(
+                  key: _pagerKey,
                   controller: _pages,
                   images: _images,
                   step: _step,
@@ -331,6 +333,7 @@ class _TopBar extends StatelessWidget {
 /// becomes the current page.
 class _IllustrationPager extends StatelessWidget {
   const _IllustrationPager({
+    super.key,
     required this.controller,
     required this.images,
     required this.step,
@@ -365,7 +368,7 @@ class _IllustrationPager extends StatelessWidget {
               animation: controller,
               builder: (context, art) {
                 final page =
-                    controller.hasClients && controller.position.haveDimensions
+                    controller.positions.length == 1 && controller.position.haveDimensions
                     ? controller.page ?? step.toDouble()
                     : step.toDouble();
                 final t = (page - index).clamp(-1.0, 1.0);

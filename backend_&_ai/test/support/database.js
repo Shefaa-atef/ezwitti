@@ -1,4 +1,4 @@
-// AI-assisted change: Runs the real Supabase migrations in PGlite (Postgres in WebAssembly) with a small stand-in for Supabase's auth schema, roles and default grants, so database rules are tested without a Supabase project.
+// AI-assisted change: Runs the real migrations in PGlite and makes the extra workflow fixtures optional for seed checks.
 import { randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +26,7 @@ const supabaseStandIn = `
   alter default privileges in schema public grant all on functions to anon, authenticated;
 `;
 
-export async function createDatabase() {
+export async function createDatabase({ withFixtures = true } = {}) {
   const db = await PGlite.create({ extensions: { pgcrypto } });
   await db.exec(supabaseStandIn);
   const files = readdirSync(migrationsDir)
@@ -34,6 +34,9 @@ export async function createDatabase() {
     .sort();
   for (const file of files) {
     await db.exec(readFileSync(`${migrationsDir}${file}`, 'utf8'));
+  }
+  if (withFixtures) {
+    await db.exec(readFileSync(new URL('./restaurants.sql', import.meta.url), 'utf8'));
   }
   return db;
 }

@@ -1,4 +1,4 @@
-// AI-assisted change: Scopes requireAuth to /restaurants and /meals only (line 22 was router.use(requireAuth) with no path, intercepting every /api request so unknown routes returned 503 instead of 404, breaking the hackathon assistant, and double-authenticating later routes). Matches the scoping pattern used by the other module routers.
+// AI-assisted change: Authenticate matching menu routes without intercepting unrelated API requests.
 import { Router } from 'express';
 import { requireAuth } from '../../middleware/auth.js';
 import { requireInt, requireObject } from '../../validation.js';
@@ -11,7 +11,7 @@ import {
   deleteMenu,
   addMealToMenu,
   removeMealFromMenu,
-    updateMeal,
+  updateMeal,
   deleteMeal,
   createMeal,
 } from './service.js';
@@ -19,9 +19,7 @@ import {
 export function menusRouter() {
   const router = Router();
 
-  router.use(['/restaurants', '/meals'], requireAuth);
-
-  router.get('/restaurants/:restaurantId/menus', async (request, response) => {
+  router.get('/restaurants/:restaurantId/menus', requireAuth, async (request, response) => {
     const restaurantId = requireInt(
       Number(request.params.restaurantId),
       'restaurantId',
@@ -31,14 +29,14 @@ export function menusRouter() {
     response.json(await listMenus(request.db, restaurantId));
   });
 
-  router.get('/restaurants/:restaurantId/menus/:menuId', async (request, response) => {
+  router.get('/restaurants/:restaurantId/menus/:menuId', requireAuth, async (request, response) => {
     const restaurantId = requireInt(Number(request.params.restaurantId), 'restaurantId', { min: 1 });
     const menuId = requireInt(Number(request.params.menuId), 'menuId', { min: 1 });
 
     response.json(await getMenu(request.db, restaurantId, menuId));
   });
 
-  router.post('/restaurants/:restaurantId/menus', async (request, response) => {
+  router.post('/restaurants/:restaurantId/menus', requireAuth, async (request, response) => {
     const restaurantId = requireInt(Number(request.params.restaurantId), 'restaurantId', { min: 1 });
 
     response.status(201).json(
@@ -46,7 +44,7 @@ export function menusRouter() {
     );
   });
 
-  router.put('/restaurants/:restaurantId/menus/:menuId', async (request, response) => {
+  router.put('/restaurants/:restaurantId/menus/:menuId', requireAuth, async (request, response) => {
     const restaurantId = requireInt(Number(request.params.restaurantId), 'restaurantId', { min: 1 });
     const menuId = requireInt(Number(request.params.menuId), 'menuId', { min: 1 });
 
@@ -55,7 +53,7 @@ export function menusRouter() {
     );
   });
 
-  router.delete('/restaurants/:restaurantId/menus/:menuId', async (request, response) => {
+  router.delete('/restaurants/:restaurantId/menus/:menuId', requireAuth, async (request, response) => {
     const restaurantId = requireInt(Number(request.params.restaurantId), 'restaurantId', { min: 1 });
     const menuId = requireInt(Number(request.params.menuId), 'menuId', { min: 1 });
 
@@ -63,7 +61,7 @@ export function menusRouter() {
     response.status(204).end();
   });
 
-  router.post('/restaurants/:restaurantId/menus/:menuId/meals', async (request, response) => {
+  router.post('/restaurants/:restaurantId/menus/:menuId/meals', requireAuth, async (request, response) => {
     const restaurantId = requireInt(Number(request.params.restaurantId), 'restaurantId', { min: 1 });
     const menuId = requireInt(Number(request.params.menuId), 'menuId', { min: 1 });
     const body = requireObject(request.body);
@@ -74,7 +72,7 @@ export function menusRouter() {
     );
   });
 
-  router.delete('/restaurants/:restaurantId/menus/:menuId/meals/:mealId', async (request, response) => {
+  router.delete('/restaurants/:restaurantId/menus/:menuId/meals/:mealId', requireAuth, async (request, response) => {
     const restaurantId = requireInt(Number(request.params.restaurantId), 'restaurantId', { min: 1 });
     const menuId = requireInt(Number(request.params.menuId), 'menuId', { min: 1 });
     const mealId = requireInt(Number(request.params.mealId), 'mealId', { min: 1 });
@@ -83,7 +81,7 @@ export function menusRouter() {
     response.status(204).end();
   });
 
-  router.put('/meals/:mealId', async (request, response) => {
+  router.put('/meals/:mealId', requireAuth, async (request, response) => {
     const mealId = requireInt(
       Number(request.params.mealId),
       'mealId',
@@ -95,7 +93,7 @@ export function menusRouter() {
     );
   });
 
-  router.delete('/meals/:mealId', async (request, response) => {
+  router.delete('/meals/:mealId', requireAuth, async (request, response) => {
     const mealId = requireInt(
       Number(request.params.mealId),
       'mealId',
@@ -106,7 +104,7 @@ export function menusRouter() {
     response.status(204).end();
   });
 
-  router.post('/restaurants/:restaurantId/meals', async (request, response) => {
+  router.post('/restaurants/:restaurantId/meals', requireAuth, async (request, response) => {
     const restaurantId = requireInt(
       Number(request.params.restaurantId),
       'restaurantId',

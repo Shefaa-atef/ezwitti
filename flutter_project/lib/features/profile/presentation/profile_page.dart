@@ -1,4 +1,4 @@
-// AI-assisted change: Complete profile with role-specific figures; restaurant figures follow the restaurant ID in the staff profile. Removes ?? 1 fallbacks so an unlinked restaurant profile shows 0 instead of branch 1's stats.
+// AI-assisted change: Uses the same branch as restaurant home for staff profile figures in both modes.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,6 +38,7 @@ class ProfilePage extends ConsumerWidget {
     // role; render nothing rather than stale or missing data.
     if (role == null) return const SizedBox.shrink();
     final repository = ref.watch(restaurantRepositoryProvider);
+    final staffRestaurantId = ref.watch(staffRestaurantIdProvider);
     final sponsored = state.history.where(
       (e) => e.purpose == CodePurpose.sponsorship,
     );
@@ -71,12 +72,15 @@ class ProfilePage extends ConsumerWidget {
           number(
             context,
             redeemed
-                .where((e) => profile.restaurantId != null && e.restaurantId == profile.restaurantId)
+                .where((e) => e.restaurantId == staffRestaurantId)
                 .fold<int>(0, (a, e) => a + e.quantity),
           ),
           s.statServed,
         ),
-        (number(context, profile.restaurantId != null ? (state.inventory[profile.restaurantId] ?? 0) : 0), s.restaurantBalance),
+        (
+          number(context, state.inventory[staffRestaurantId] ?? 0),
+          s.restaurantBalance,
+        ),
       ],
     };
     final contact = [

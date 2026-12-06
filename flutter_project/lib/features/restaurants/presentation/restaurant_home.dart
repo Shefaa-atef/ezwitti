@@ -1,4 +1,4 @@
-// AI-assisted change: Removes the ?? 1 fallback on restaurantId so restaurant staff no longer silently see branch 1's price/stock. When a profile has no linked restaurant (restaurant onboarding is not yet built), a placeholder is shown instead. Re-applies the AI-assisted change note for this modification.
+// AI-assisted change: Restores the demo staff operations screen while keeping live branch assignment required.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
@@ -15,13 +15,12 @@ class RestaurantHome extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(mealFlowProvider);
-    final profile = ref.watch(profileProvider);
-    final restaurantId = profile.restaurantId;
+    final restaurantId = ref.watch(staffRestaurantIdProvider);
     if (restaurantId == null) {
       return _NotLinkedPlaceholder();
     }
     final s = l10n(context);
-    final r = ref.watch(restaurantRepositoryProvider).find(restaurantId!);
+    final r = ref.watch(restaurantRepositoryProvider).find(restaurantId);
     final events = state.history
         .where((e) => e.restaurantId == restaurantId)
         .toList();
@@ -60,7 +59,9 @@ class RestaurantHome extends ConsumerWidget {
                       style: const TextStyle(color: AppColors.muted),
                     ),
                     TweenAnimationBuilder<double>(
-                      tween: Tween(end: (state.inventory[restaurantId] ?? 0).toDouble()),
+                      tween: Tween(
+                        end: (state.inventory[restaurantId] ?? 0).toDouble(),
+                      ),
                       duration: AppMotion.of(context, AppMotion.slow),
                       curve: Curves.easeOutCubic,
                       builder: (context, value, _) => Text(
@@ -132,7 +133,9 @@ class RestaurantHome extends ConsumerWidget {
           child: Pressable(
             onTap: () => Navigator.push(
               context,
-                    MaterialPageRoute(builder: (_) => MenusPage(restaurantId: restaurantId)),
+              MaterialPageRoute(
+                builder: (_) => MenusPage(restaurantId: restaurantId),
+              ),
             ),
             child: Surface(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),

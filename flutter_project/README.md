@@ -1,4 +1,4 @@
-<!-- AI-assisted change: Documents the native Flutter implementation, the black-and-white redesign, the full-screen map, email sign-in, the on-device and live (Supabase + Express) modes, the hackathon chat entry point, the two real Ezwitti branches with their own currencies, the country-scale map, and verification. -->
+<!-- AI-assisted change: Documents the Flutter app, its demo and live modes, and verification for staff branch access and API image paths. -->
 # Ezwitti — Flutter application
 
 The app has native Flutter screens that started from `../figma_work_example/` and now follow an ink-on-paper direction: black and white carry the interface, olive green marks availability and success, clay brown marks Ezwitti-original restaurants, and the food photographs supply the colour. It uses the supplied calligraphic logo, offline Tajawal fonts, concise Modern Standard Arabic and RTL layouts. The React reference remains separate and is not embedded in Flutter.
@@ -148,6 +148,8 @@ flutter test
 flutter build web --no-web-resources-cdn
 ```
 
+`test/native_flow_widget_test.dart` exercises restaurant confirmation in a 320 × 640 Arabic viewport. Demo staff use Downtown, including for older saved profiles without a branch ID. Live staff use the branch assigned to their profile. `test/api_client_test.dart` checks that image paths from the current seed resolve to bundled assets.
+
 Tests cover email sign-up, the API client (token header, error mapping, offline), the hackathon assistant (on-device FAQ answers in both languages, the live restaurant list, Gemini history, the fallback without a key, a used-up quota, and the chat screen), onboarding navigation, the draggable role sheet and system Back, map pin/card selection and the pull-up results sheet, language persistence/defaults, rejected payment confirmation, scan-before-credit behavior, one-use redemption, expiry/renewal, wrong restaurant/purpose, exhausted allowance, unavailable meals, closed restaurants, invalid quantities, empty stock, immutable prior balances, and actual native widget flows. The small-screen restaurant test runs at 320×640. Browser screenshots of the real Flutter web rendering are stored locally under ignored `../output/playwright/`.
 
 ## Remaining work
@@ -183,3 +185,5 @@ The terms of use and privacy policy texts describe how this build actually behav
 ## Verification — 28 November 2026 (real branches, country-scale map)
 
 A teammate's update was trimmed to the map change and the real branch data; unrelated lint settings, an unused import, a `pubspec.lock` reshuffle, nine unreferenced images and a re-compressed `falafel.png` were reverted or removed. `flutter analyze` reports no issues and all 34 tests pass, including a new check that each branch carries its own currency and distance, and a rule test that adds a closed branch and an unavailable dish as fixtures (the real branches are all open with full menus). The app was not yet driven in a browser after this change. Android and iOS execution remains unverified.
+
+The onboarding pager keeps its current slide when switching between desktop and phone widths. In the web demo, advance once, resize across 820 px, and confirm the same slide and its controls remain usable.

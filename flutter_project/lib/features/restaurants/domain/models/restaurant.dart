@@ -1,4 +1,4 @@
-// AI-assisted change: Keeps restaurant and menu data independent of Flutter widgets, with map coordinates, each branch's own currency (JOD or OMR), distances computed from coordinates, and JSON readers for the API.
+// AI-assisted change: Normalizes both legacy image filenames and full asset paths returned by the API.
 import 'dart:math' as math;
 
 /// Currency a branch is paid in. Branches can be in different countries, so
@@ -41,11 +41,12 @@ class Meal {
   );
 }
 
-/// The API stores image keys such as `storefront.png`; the app bundles them
-/// under assets/images/.
-String assetForImageKey(String? key) => key == null || key.isEmpty
-    ? 'assets/images/jordanian-table.png'
-    : 'assets/images/$key';
+/// Resolves API image keys to bundled assets.
+String assetForImageKey(String? key) {
+  const directory = 'assets/images/';
+  if (key == null || key.isEmpty) return '${directory}jordanian-table.png';
+  return key.startsWith(directory) ? key : '$directory$key';
+}
 
 class Restaurant {
   const Restaurant({

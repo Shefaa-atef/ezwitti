@@ -1,4 +1,4 @@
-<!-- AI-assisted change: Documents setup TODOs, the Supabase database, every endpoint, the hackathon Gemini assistant and its app screen, and how to test without keys. -->
+<!-- AI-assisted change: Documents the API setup, authenticated grants, and separate seed and workflow checks. -->
 # Ezwitti backend (Express + Supabase)
 
 The API behind the Flutter app: accounts, restaurants, meal codes, sponsorships and history, on a Supabase (Postgres) database. A separate hackathon server adds a Gemini assistant. Use Node.js 22 or newer and run commands from this folder.
@@ -8,7 +8,7 @@ The full numbered guide, including the Flutter side and what each step switches 
 
 1. **Supabase project (free).** Create one at supabase.com. In Project Settings → API copy the URL, the publishable (anon) key and the secret (service_role) key.
 2. **`.env`.** Copy [.env.example](.env.example) to `.env` (git-ignored) and fill in `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`. Never commit real keys.
-3. **Database.** In Supabase → SQL Editor, run every file in [supabase/migrations](supabase/migrations) in order, through `0006_meal_write_grants` (or `npx supabase db push`). The last migration also repairs projects that already applied the formerly empty `0004_seed`.
+3. **Database.** In Supabase → SQL Editor, run every file in [supabase/migrations](supabase/migrations) in order, through `0007_authenticated_app_grants` (or `npx supabase db push`). Migration `0006` also repairs projects that already applied the formerly empty `0004_seed`. Apply `0007` on its own to restore authenticated permissions on an existing schema while preserving its catalog. Verify by signing in as staff, creating a meal and menu for the assigned branch, and confirming a write to another branch is refused.
 4. **Demo sign-ups.** Authentication → Providers → Email → turn off "Confirm email".
 5. **Hackathon assistant only.** Create a free key at aistudio.google.com → Get API key, set `GEMINI_API_KEY` (and `GEMINI_MODEL` if your key cannot use the default `gemini-3.8-flash`), then run `npm install` once in `hackathon/`.
 
@@ -85,6 +85,6 @@ Lives only in [hackathon/](hackathon) with its own `package.json` (`@google/gena
 | `test/`, `hackathon/test/` | API, service, database (real SQL in PGlite) and assistant tests |
 
 ## Tests
-`npm test` runs everything without keys or network. `test/database.test.js` applies the real migrations to PGlite (Postgres compiled to WebAssembly, a dev dependency) with a stand-in for Supabase's `auth` schema, roles and default grants, then calls each function as the `authenticated` role. It covers seed data, the four actions and every refusal, one-time use, the monthly allowance, role checks, blocked direct writes and row-level security. Before a public release, repeat these checks once against the real Supabase project.
+`npm test` runs without keys or network. `test/database.test.js` applies the real migrations to PGlite (Postgres compiled to WebAssembly) and checks the Downtown and Samail seed data in a database containing only those migrations. The meal workflow tests also load `test/support/restaurants.sql` to exercise unavailable dishes and closed restaurants. They call the SQL functions as the `authenticated` role and check one-time use, allowances, role checks, blocked direct writes, and row-level security.
 
 The Flutter app uses this API in live mode (when built with the Supabase values; see the root README). Without them it runs on-device with demo data.

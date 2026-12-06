@@ -1,4 +1,4 @@
-// AI-assisted change: Exercises the real migrations: seed data, the four meal actions and every refusal, one-time use, allowance, and row-level security as the authenticated role.
+// AI-assisted change: Verifies the real two-branch seed separately from the additional fixtures used by the meal workflow tests.
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import {
@@ -31,20 +31,21 @@ const refuses = (promise, code) =>
   });
 
 describe('seed data', () => {
-  test('has the four restaurants, dishes and stock the app shows', async () => {
-    const { rows } = await db.query(
-      'select id, name_en, is_open from public.restaurants order by id',
-    );
-    assert.deepEqual(
-      rows.map((r) => [r.id, r.name_en, r.is_open]),
-      [
-        [1, 'Dar Ezwitti', true],
-        [2, 'Mazaq Al Balad', true],
-        [3, 'Falafel Al Dawwar', true],
-        [4, 'Sofret Amman', false],
-      ],
-    );
-    assert.equal((await db.query('select count(*)::int as n from public.meals')).rows[0].n, 8);
+  test('has both Ezwitti branches with their dishes and initial stock', async (t) => {
+    const seeded = await createDatabase({ withFixtures: false });
+    t.after(() => seeded.close());
+    const { rows } = await seeded.query(`
+      select r.id, r.name_en, i.available as stock, count(m.id)::int as meals
+      from public.restaurants r
+      join public.inventory i on i.restaurant_id = r.id
+      left join public.meals m on m.restaurant_id = r.id
+      group by r.id, i.available
+      order by r.id
+    `);
+    assert.deepEqual(rows, [
+      { id: 1, name_en: 'Ezwitti Downtown', stock: 18, meals: 5 },
+      { id: 2, name_en: 'Ezwitti Samail', stock: 7, meals: 5 },
+    ]);
   });
 });
 
@@ -64,7 +65,7 @@ describe('profiles', () => {
     assert.equal(updated.notify_codes, true, 'null keeps the stored value');
   });
 
-  test('restaurant accounts are linked to Dar Ezwitti for the demo', async () => {
+  test('restaurant accounts are linked to Ezwitti Downtown by default', async () => {
     const id = await createMember(db, 'restaurant');
     assert.equal((await call(db, id, 'get_my_profile')).restaurant_id, 1);
   });
